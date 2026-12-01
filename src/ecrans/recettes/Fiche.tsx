@@ -44,8 +44,10 @@ export function Fiche({ recette: r }: { recette: Recette }) {
   async function supprimer() {
     if (!confirm(`Supprimer la recette « ${r.nom} » ?`)) return;
     const suppression = await supprimerRecette(obtenirBase(), r.id);
-    await rafraichir();
+    // Retour à la liste d’abord : relire d’abord la bibliothèque laissait un instant l’adresse de la fiche
+    // supprimée, avec « Cette recette n’existe pas ou plus » (et un rechargement à ce moment-là le gardait).
     location.hash = '#recettes';
+    await rafraichir();
     if (suppression)
       annoncer(`« ${r.nom} » supprimée.`, {
         libelle: 'Annuler',
