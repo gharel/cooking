@@ -4,13 +4,16 @@ import { rafraichir, recettes } from '../../app/bibliotheque-etat';
 import { Icone } from '../../app/icones';
 import { ancreFiche } from '../../app/routage';
 import { RAYONS, type Rayon } from '../../domaine/dictionnaire';
+import { ajouterDictee } from '../../domaine/dictee';
 import { analyserIngredient } from '../../domaine/ingredients';
 import { ORIGINES, type Etape, type Recette, type TypeOrigine } from '../../domaine/modele';
 import { structurer } from '../../domaine/structuration';
 import { nouvelIdentifiant, obtenirBase } from '../../donnees/base';
 import { reduirePhoto } from '../../donnees/photos';
 import { enregistrerRecette, supprimerPhotos } from '../../donnees/recettes';
+import { Dictee } from './Dictee';
 import { fermerEditeur } from './etat-editeur';
+import { PhotoFiche } from './PhotoFiche';
 import { PhotoRecette } from './PhotoRecette';
 import { type Brouillon, depuisRecette, empreinte, lignes, versRecette } from './brouillon';
 import { EtapeEditable } from './EtapeEditable';
@@ -25,6 +28,8 @@ export function Editeur({ recetteId, modele }: { recetteId: string | null; model
   const dialogue = useRef<HTMLDialogElement>(null);
   const champNom = useRef<HTMLInputElement>(null);
   const titreEtapes = useRef<HTMLHeadingElement>(null);
+  const champTexte = useRef<HTMLTextAreaElement>(null);
+  const [photoOuverte, setPhotoOuverte] = useState(false);
   const modifie = empreinte(b) !== initiale;
 
   useEffect(() => {
@@ -197,12 +202,33 @@ export function Editeur({ recetteId, modele }: { recetteId: string | null; model
               vérifiez.
             </span>
             <textarea
+              ref={champTexte}
               rows={6}
               aria-describedby="aide-texte"
               value={b.texteOriginal}
               onInput={(e) => maj({ texteOriginal: e.currentTarget.value })}
             />
           </label>
+          <div class="outils-recit">
+            <button type="button" class="bouton bouton-secondaire" onClick={() => setPhotoOuverte(true)}>
+              <Icone nom="analyser-texte" />
+              Depuis une photo
+            </button>
+            <Dictee
+              onTexte={(morceau) =>
+                setB((avant) => ({ ...avant, texteOriginal: ajouterDictee(avant.texteOriginal, morceau) }))
+              }
+            />
+          </div>
+          {photoOuverte && (
+            <PhotoFiche
+              onFermer={() => {
+                setPhotoOuverte(false);
+                // Une fois l’aide fermée (le dialogue rend le focus au bouton) : on va au champ à remplir.
+                requestAnimationFrame(() => champTexte.current?.focus());
+              }}
+            />
+          )}
           <div class="actions">
             <button type="button" class="bouton bouton-secondaire" onClick={proposer}>
               <Icone nom="etincelles" />

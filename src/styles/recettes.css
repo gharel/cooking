@@ -704,3 +704,70 @@ a.attribut {
   cursor: default;
   background: var(--surface-2);
 }
+
+/* Recette racontée : dicter, ou lire une photo avec le téléphone (spec 011). */
+.outils-recit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.dictee {
+  display: contents;
+}
+.dictee-explication,
+.dictee-provisoire,
+.outils-recit .bandeau,
+.outils-recit .aide {
+  flex-basis: 100%;
+  margin: 0;
+}
+.dictee-explication {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-m);
+  background: var(--surface-2);
+  font-size: 0.9rem;
+}
+.dictee-explication p {
+  margin: 0;
+}
+.dictee-provisoire {
+  color: var(--texte-doux);
+  font-style: italic;
+}
+.voyant-ecoute {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--alerte);
+  animation: voyant-ecoute 1.2s ease-in-out infinite;
+}
+@keyframes voyant-ecoute {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voyant-ecoute {
+    animation: none;
+  }
+}
+.etapes-aide {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.etapes-aide li {
+  padding-left: 4px;
+}
+.etapes-aide li::marker {
+  color: var(--texte-doux);
+  font-weight: 600;
+}
