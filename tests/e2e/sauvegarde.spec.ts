@@ -7,7 +7,7 @@ const rappel = (page: Page) => page.locator('.rappel-sauvegarde');
 /** Une recette personnelle, enregistrée le jour où l’horloge a été posée. */
 async function creerRecette(page: Page): Promise<void> {
   await page.goto('./#recettes');
-  await expect(page.locator('.carte-recette')).toHaveCount(21);
+  await expect(page.locator('.carte-recette')).toHaveCount(24);
   await page.getByRole('button', { name: 'Nouvelle recette' }).click();
   const editeur = page.getByRole('dialog');
   await editeur.getByLabel('Nom').fill('Soupe de la maison');
@@ -48,10 +48,10 @@ test('rappel de sauvegarde : au bout de 7 jours, « Plus tard », puis « Export
   const telechargement = page.waitForEvent('download');
   await rappel(page).getByRole('button', { name: 'Exporter maintenant' }).click();
   const fichier = await (await telechargement).path();
-  expect(JSON.parse(readFileSync(fichier, 'utf8')).recettes).toHaveLength(22);
+  expect(JSON.parse(readFileSync(fichier, 'utf8')).recettes).toHaveLength(25);
   await expect(rappel(page)).toHaveCount(0);
   await page.reload();
-  await expect(page.locator('.carte-recette')).toHaveCount(22);
+  await expect(page.locator('.carte-recette')).toHaveCount(25);
   await sansRappel(page);
 });
 

@@ -62,6 +62,12 @@ const ENTREES: Entree[] = [
   { cle: 'champignon', rayon: 'fruits-legumes', motifs: ['champignons', 'champignon'] },
   { cle: 'epinard', rayon: 'fruits-legumes', motifs: ['epinards', 'epinard'] },
   { cle: 'poireau', rayon: 'fruits-legumes', motifs: ['poireaux', 'poireau'] },
+  {
+    cle: 'pousses-soja',
+    rayon: 'fruits-legumes',
+    motifs: ['pousses de soja', 'pousse de soja', 'germes de soja'],
+  },
+  { cle: 'pak-choi', rayon: 'fruits-legumes', motifs: ['pak chois', 'pak choi', 'bok choy'] },
   // Boucherie, charcuterie, poissonnerie
   {
     cle: 'boeuf-hache',
@@ -73,7 +79,9 @@ const ENTREES: Entree[] = [
   { cle: 'lardons', rayon: 'boucherie', motifs: ['lardons', 'lardon'] },
   { cle: 'jambon', rayon: 'boucherie', motifs: ['jambon'] },
   { cle: 'poulet', rayon: 'boucherie', motifs: ['blancs de poulet', 'blanc de poulet', 'poulet'], cru: true },
+  { cle: 'boeuf', rayon: 'boucherie', motifs: ['boeuf', 'rumsteck', 'bavette'], cru: true },
   { cle: 'saumon', rayon: 'poissonnerie', motifs: ['saumon'], cru: true },
+  { cle: 'crevettes', rayon: 'poissonnerie', motifs: ['crevettes', 'crevette', 'gambas'], cru: true },
   { cle: 'morue', rayon: 'poissonnerie', motifs: ['morue'] },
   // Crèmerie et œufs
   { cle: 'oeuf', rayon: 'cremerie', motifs: ['oeufs', 'oeuf'] },
@@ -114,6 +122,22 @@ const ENTREES: Entree[] = [
   { cle: 'chocolat', rayon: 'epicerie', motifs: ['chocolat'] },
   { cle: 'chapelure', rayon: 'epicerie', motifs: ['chapelure'] },
   { cle: 'sauce-soja', rayon: 'epicerie', motifs: ['sauce soja'] },
+  {
+    cle: 'nouilles-riz',
+    rayon: 'epicerie',
+    motifs: ['nouilles de riz', 'vermicelles de riz', 'pates de riz'],
+  },
+  { cle: 'nouilles', rayon: 'epicerie', motifs: ['nouilles ramen', 'nouilles de ble', 'nouilles'] },
+  {
+    cle: 'sauce-poisson',
+    rayon: 'epicerie',
+    motifs: ['sauce nuoc-mam', 'nuoc-mam', 'nuoc mam', 'sauce de poisson'],
+  },
+  { cle: 'tamarin', rayon: 'epicerie', motifs: ['pate de tamarin', 'tamarin'] },
+  { cle: 'miso', rayon: 'epicerie', motifs: ['pate miso', 'miso'] },
+  { cle: 'nori', rayon: 'epicerie', motifs: ['feuilles de nori', 'algue nori', 'nori'] },
+  { cle: 'cacahuetes', rayon: 'epicerie', motifs: ['cacahuetes', 'cacahuete', 'arachides'] },
+  { cle: 'sesame', rayon: 'epicerie', motifs: ['graines de sesame', 'sesame'] },
   { cle: 'thon', rayon: 'epicerie', motifs: ['thon'] },
   { cle: 'mais', rayon: 'epicerie', motifs: ['mais doux'] },
   { cle: 'cornichon', rayon: 'epicerie', motifs: ['cornichons', 'cornichon'] },
@@ -126,6 +150,7 @@ const ENTREES: Entree[] = [
     motifs: ['epices a fajitas', 'epices fajitas', 'melange fajitas'],
   },
   { cle: 'huile-olive', rayon: 'epicerie', motifs: ["huile d'olive"] },
+  { cle: 'huile-sesame', rayon: 'epicerie', motifs: ['huile de sesame'] },
   { cle: 'huile', rayon: 'epicerie', motifs: ['huile'] },
   { cle: 'vin-rouge', rayon: 'epicerie', motifs: ['vin rouge'] },
   { cle: 'vin-blanc', rayon: 'epicerie', motifs: ['vin blanc'] },
@@ -135,6 +160,8 @@ const ENTREES: Entree[] = [
   { cle: 'cumin', rayon: 'epicerie', motifs: ['cumin'] },
   { cle: 'paprika', rayon: 'epicerie', motifs: ['paprika'] },
   { cle: 'piment', rayon: 'epicerie', motifs: ['piment'] },
+  { cle: 'badiane', rayon: 'epicerie', motifs: ['anis etoile', 'badiane'] },
+  { cle: 'cannelle', rayon: 'epicerie', motifs: ['cannelle'] },
   { cle: 'herbes-de-provence', rayon: 'epicerie', motifs: ['herbes de provence'] },
   { cle: 'origan', rayon: 'epicerie', motifs: ['origan'] },
   { cle: 'thym', rayon: 'epicerie', motifs: ['thym'] },
@@ -158,7 +185,7 @@ const FORMES = ENTREES.flatMap((e) =>
 ).sort((a, b) => b.motif.length - a.motif.length);
 
 const CRUS = new Set(ENTREES.filter((e) => e.cru).map((e) => e.cle));
-/** Viandes et poissons crus (poulet, bœuf haché, chair à saucisse, saumon). */
+/** Viandes et poissons crus (poulet, bœuf, chair à saucisse, saumon, crevettes). */
 export const estCru = (cle: string): boolean => CRUS.has(cle);
 
 export interface Reconnu {

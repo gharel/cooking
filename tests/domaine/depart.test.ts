@@ -8,7 +8,7 @@ import { genererAnnexe } from '../outils/annexe';
 const recettes = recettesDeDepart();
 
 describe('recettes de départ', () => {
-  it('sont 13 recettes de session et 8 du soir, pour 4 portions, aux identifiants uniques', () => {
+  it('sont 13 recettes de session et 11 du soir, pour 4 portions, aux identifiants uniques', () => {
     expect(recettes.filter((r) => !r.soir)).toHaveLength(13);
     expect(recettes.filter((r) => r.soir).map((r) => r.nom)).toEqual([
       'One pot pasta',
@@ -19,8 +19,11 @@ describe('recettes de départ', () => {
       'Fajitas au poulet',
       'Croque-monsieur',
       'Wraps au poulet',
+      'Soupe pho',
+      'Pad thaï',
+      'Ramen',
     ]);
-    expect(new Set(recettes.map((r) => r.id)).size).toBe(21);
+    expect(new Set(recettes.map((r) => r.id)).size).toBe(24);
     expect(recettes.every((r) => r.portions === 4)).toBe(true);
   });
 

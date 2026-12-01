@@ -9,6 +9,7 @@ const SOURCES = [
   '[La quiche sans pâte](https://www.gralon.net/articles/gastronomie-et-alimentation/alimentation/article-la-quiche-sans-pate---une-recette-facile-10416.htm), Gralon ; [Quiche sans pâte](https://www.vorwerk.com/fr/fr/c/vorwerk/astuces-recettes/blog/thermomix/recettes-quotidien/recette-de-quiche-sans-pate), Vorwerk ; [Quiche sans pâte poireaux et lardons](https://www.demotivateur.fr/food/la-quiche-sans-pate-simple-et-rapide-en-5-etapes-aux-poireaux-et-lardons-47582), Démotivateur : 3 œufs, farine, lait et crème, 30 à 40 min à 180 °C.',
   'Omelette normande salée : aucune recette de référence trouvée ; proportions d’une omelette de 8 œufs pour 4 et des garnitures normandes courantes (pommes de terre, lardons, camembert, crème). À ajuster après un premier essai.',
   'Autres recettes (dahl, ratatouille, bolognaise, chili, riz cantonais, tian, lasagne, gratin d’aubergines, quiche lorraine) : proportions courantes des recettes familiales pour 4, temps de cuisson usuels.',
+  'Soupe pho, pad thaï et ramen (ajoutés le 26 novembre 2026) : versions de semaine, avec un bouillon du commerce relevé pour le pho et les ramen ; proportions courantes pour 4. À ajuster après un premier essai.',
 ];
 
 const FILTRES: [Filtre, string][] = [

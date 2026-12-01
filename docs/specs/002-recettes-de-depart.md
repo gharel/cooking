@@ -3,7 +3,7 @@
 > Fichier **généré** à partir de `src/donnees/recettes-de-depart.ts` par `npm run annexe` : ne pas le modifier à la main. Un test vérifie qu’il est à jour.
 
 - Quantités et étapes vérifiées le 25 novembre 2026 (sources en fin de document).
-- 13 recettes de session et 8 recettes du soir (lot 6 : à cuisiner le jour même, hors session).
+- 13 recettes de session et 11 recettes du soir (lot 6 : à cuisiner le jour même, hors session).
 - Toutes les recettes sont pour **4 portions** ; le nombre de portions se choisit au moment de prendre un plat.
 
 Lecture des étapes : texte · poste · actif ou passif · durée · dépendances. « Actif » occupe le cuisinier ; « passif » n’occupe que le poste (feu, four, repos). Durées « actif » et « total » calculées par `src/domaine/durees.ts` : « total » va jusqu’au plat prêt avec un seul cuisinier, sans le refroidissement final, les étapes facultatives ni ce qui se fait la veille.
@@ -40,6 +40,9 @@ Filtres attendus (recettes de session) : Végétarien 4, Four 7, Congelable 12, 
 | Fajitas au poulet | 36 min | 36 min |            |      |
 | Croque-monsieur   | 10 min | 20 min |            | oui  |
 | Wraps au poulet   | 25 min | 25 min |            |      |
+| Soupe pho         | 27 min | 36 min |            |      |
+| Pad thaï          | 20 min | 28 min |            |      |
+| Ramen             | 24 min | 34 min |            |      |
 
 ## Dahl de lentilles
 
@@ -497,6 +500,93 @@ Poivrons, oignons, avocat · 4 portions · frigo 1 jour · ne se congèle pas
 3. Faire dorer le poulet avec les épices · feu · actif · 8 min · après 2
 4. Garnir les galettes : crème, salade, tomates, avocat, poulet ; rouler · plan de travail · actif · 6 min · après 1 et 3
 
+## Soupe pho
+
+Bœuf, herbes fraîches · 4 portions · frigo 1 jour · ne se congèle pas
+
+> Verser le bouillon bien bouillant : c’est lui qui cuit les fines tranches de bœuf.
+
+- 1,5 l de bouillon de bœuf
+- 1 oignon
+- 4 cm de gingembre frais
+- 3 étoiles de badiane
+- 1 bâton de cannelle
+- 3 c. à s. de sauce nuoc-mâm
+- 1 c. à s. de sucre
+- 250 g de nouilles de riz plates
+- 300 g de rumsteck
+- 150 g de pousses de soja
+- 3 oignons nouveaux
+- ½ botte de coriandre
+- ½ botte de menthe
+- 2 citrons verts
+- 1 piment rouge (facultatif)
+
+1. Faire griller à sec l’oignon coupé en deux et le gingembre en tranches, jusqu’à ce qu’ils noircissent un peu · feu · actif · 5 min
+2. Ajouter le bouillon, la badiane, la cannelle, la sauce nuoc-mâm et le sucre ; laisser frémir · feu · passif · 25 min · après 1
+3. Couper le bœuf en tranches très fines (plus facile après 15 min au congélateur) · plan de travail · actif · 8 min
+4. Effeuiller la coriandre et la menthe, émincer les oignons nouveaux et le piment, couper les citrons verts en quartiers · plan de travail · actif · 8 min
+5. Cuire les nouilles de riz selon le paquet, puis les égoutter · feu · passif · 8 min
+6. Répartir les nouilles et le bœuf cru dans les bols, verser le bouillon bouillant filtré · plan de travail · actif · 4 min · après 2 et 3 et 5
+7. Servir avec les pousses de soja, les herbes, les oignons nouveaux, le citron vert et le piment · plan de travail · actif · 2 min · après 4 et 6
+
+## Pad thaï
+
+Crevettes, cacahuètes, citron vert · 4 portions · frigo 1 jour · ne se congèle pas
+
+- 250 g de nouilles de riz plates
+- 300 g de crevettes crues décortiquées
+- 2 œufs
+- 150 g de pousses de soja
+- 3 oignons nouveaux
+- 2 gousses d’ail
+- 50 g de cacahuètes grillées non salées
+- 2 c. à s. de pâte de tamarin
+- 3 c. à s. de sauce nuoc-mâm
+- 2 c. à s. de sucre roux
+- 2 c. à s. d’huile
+- 1 citron vert
+- ½ botte de coriandre
+- piment en poudre (facultatif)
+
+1. Faire tremper les nouilles de riz dans l’eau tiède · repos · passif · 20 min
+2. Mélanger la pâte de tamarin, la sauce nuoc-mâm et le sucre · plan de travail · actif · 2 min
+3. Émincer l’ail et les oignons nouveaux, concasser les cacahuètes, couper le citron vert en quartiers · plan de travail · actif · 6 min
+4. Saisir l’ail et les crevettes dans l’huile, à feu vif, puis les réserver · feu · actif · 4 min · après 3
+5. Brouiller les œufs dans le wok, ajouter les nouilles égouttées et la sauce, faire sauter · feu · actif · 4 min · après 1 et 2 et 4
+6. Remettre les crevettes, ajouter les pousses de soja et les oignons nouveaux, sauter encore 1 min · feu · actif · 2 min · après 5
+7. Servir avec les cacahuètes, la coriandre, le citron vert et le piment · plan de travail · actif · 2 min · après 6
+
+## Ramen
+
+Poulet, miso, œuf mollet · 4 portions · frigo 1 jour · ne se congèle pas
+
+- 250 g de nouilles ramen
+- 1,5 l de bouillon de volaille
+- 2 c. à s. de pâte miso
+- 3 c. à s. de sauce soja
+- 300 g de blancs de poulet
+- 4 œufs
+- 150 g de champignons
+- 2 pak choï
+- 3 oignons nouveaux
+- 2 gousses d’ail
+- 3 cm de gingembre frais
+- 1 c. à s. d’huile de sésame
+- 2 feuilles de nori
+- 1 c. à s. de graines de sésame
+
+1. Cuire les œufs 6 min 30 dans l’eau bouillante, puis les passer sous l’eau froide · feu · passif · 10 min
+2. Émincer l’ail, râper le gingembre, émincer les champignons et les oignons nouveaux · plan de travail · actif · 8 min
+3. Couper le poulet en fines lanières et le pak choï en quatre · plan de travail · actif · 5 min
+4. Faire revenir l’ail et le gingembre dans l’huile de sésame · feu · actif · 2 min · après 2
+5. Verser le bouillon et la sauce soja, ajouter le poulet et les champignons ; cuire à petits frémissements · feu · passif · 10 min · après 3 et 4
+6. Ajouter le pak choï et cuire encore 3 min · feu · passif · 3 min · après 5
+7. Hors du feu, délayer le miso dans une louche de bouillon et le reverser dans la casserole · plan de travail · actif · 2 min · après 6
+8. Cuire les nouilles selon le paquet, puis les égoutter · feu · passif · 5 min
+9. Écaler les œufs et les couper en deux · plan de travail · actif · 3 min · après 1
+10. Répartir les nouilles et le bouillon dans les bols ; garnir d’œuf, d’oignons nouveaux, de nori et de sésame · plan de travail · actif · 4 min · après 7 et 8 et 9
+
 ## Sources
 
 - [Brandade de morue](https://www.jardiner-malin.fr/recettes/brandade-de-morue.html), Jardiner Malin ; [Recette de la brandade de morue](https://www.routard.com/contenu-dossier/cid139416-recette-de-la-brandade-de-morue.html), Routard : 500 à 600 g de morue et 600 g de pommes de terre pour 4, dessalage de 24 h en changeant l’eau 3 ou 4 fois.
@@ -504,3 +594,4 @@ Poivrons, oignons, avocat · 4 portions · frigo 1 jour · ne se congèle pas
 - [La quiche sans pâte](https://www.gralon.net/articles/gastronomie-et-alimentation/alimentation/article-la-quiche-sans-pate---une-recette-facile-10416.htm), Gralon ; [Quiche sans pâte](https://www.vorwerk.com/fr/fr/c/vorwerk/astuces-recettes/blog/thermomix/recettes-quotidien/recette-de-quiche-sans-pate), Vorwerk ; [Quiche sans pâte poireaux et lardons](https://www.demotivateur.fr/food/la-quiche-sans-pate-simple-et-rapide-en-5-etapes-aux-poireaux-et-lardons-47582), Démotivateur : 3 œufs, farine, lait et crème, 30 à 40 min à 180 °C.
 - Omelette normande salée : aucune recette de référence trouvée ; proportions d’une omelette de 8 œufs pour 4 et des garnitures normandes courantes (pommes de terre, lardons, camembert, crème). À ajuster après un premier essai.
 - Autres recettes (dahl, ratatouille, bolognaise, chili, riz cantonais, tian, lasagne, gratin d’aubergines, quiche lorraine) : proportions courantes des recettes familiales pour 4, temps de cuisson usuels.
+- Soupe pho, pad thaï et ramen (ajoutés le 26 novembre 2026) : versions de semaine, avec un bouillon du commerce relevé pour le pho et les ramen ; proportions courantes pour 4. À ajuster après un premier essai.

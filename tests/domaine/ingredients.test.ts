@@ -56,4 +56,17 @@ describe('analyserIngredient', () => {
     expect(analyserIngredient('3 pommes').cle).toBe('pomme');
     expect(analyserIngredient('3 pommes de terre').cle).toBe('pomme-de-terre');
   });
+
+  it('ne confond pas les ingrédients des recettes d’Asie avec leurs voisins', () => {
+    expect(analyserIngredient('1,5 l de bouillon de bœuf').cle).toBe('bouillon');
+    expect(analyserIngredient('300 g de bœuf haché').cle).toBe('boeuf-hache');
+    expect(analyserIngredient('300 g de rumsteck')).toMatchObject({ cle: 'boeuf', rayon: 'boucherie' });
+    expect(analyserIngredient('250 g de nouilles de riz plates').cle).toBe('nouilles-riz');
+    expect(analyserIngredient('250 g de nouilles ramen').cle).toBe('nouilles');
+    expect(analyserIngredient('1 c. à s. d’huile de sésame').cle).toBe('huile-sesame');
+    expect(analyserIngredient('1 c. à s. de graines de sésame').cle).toBe('sesame');
+    expect(analyserIngredient('3 c. à s. de sauce nuoc-mâm').cle).toBe('sauce-poisson');
+    expect(analyserIngredient('3 c. à s. de sauce soja').cle).toBe('sauce-soja');
+    expect(analyserIngredient('150 g de pousses de soja').rayon).toBe('fruits-legumes');
+  });
 });
