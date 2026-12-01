@@ -120,7 +120,7 @@ export function Fiche({ recette: r }: { recette: Recette }) {
             <Etiquettes recette={r} />
             <p class="conservation">
               <Icone nom="flocon" />
-              Frigo {r.conservation.frigoJours} jours ·{' '}
+              Frigo {r.conservation.frigoJours} jour{r.conservation.frigoJours > 1 ? 's' : ''} ·{' '}
               {r.conservation.congelateurMois === null
                 ? 'ne se congèle pas'
                 : `congélateur ${r.conservation.congelateurMois} mois`}

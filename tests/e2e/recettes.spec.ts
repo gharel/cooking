@@ -54,6 +54,8 @@ test('la fiche montre les étapes, ce qui se fait la veille et les sous-recettes
   await expect(page.locator('main h1')).toHaveText('Brandade de morue');
   await expect(page.locator('main h1')).toBeFocused();
   await expect(page.locator('.attribut', { hasText: 'La veille' })).toHaveCount(1);
+  await page.goto('./#recettes/soir-pho');
+  await expect(page.locator('main h1')).toHaveText('Soupe pho');
   await expect(page.locator('.conservation')).toHaveText(/Frigo 1\sjour\s·\sne se congèle pas/);
   await page.goto('./#recettes/depart-lasagne');
   await page.getByRole('link', { name: /Bolognaise : 4 portions/ }).click();
