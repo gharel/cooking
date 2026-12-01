@@ -238,7 +238,7 @@ Décisions prises en livrant (détail dans les specs) :
 - **Temps de préparation** : ×2 portions donne ×1,5 de préparation ; les cuissons ne changent pas.
 - **Fours** : 2 plats par four à la même température ; un préchauffage devient inutile si le four est déjà chaud.
 - **Décongélation** : 24 h au frigo ; rappel la veille au soir.
-- **Écrans chargés à la demande** pour tenir le budget de 60 ko au démarrage (51,9 ko depuis que l’ordonnanceur et le dictionnaire en sont sortis, le 26 novembre 2026).
+- **Écrans chargés à la demande** pour tenir le budget de 60 ko au démarrage (51,9 ko depuis que l’ordonnanceur et le dictionnaire en sont sortis, le 26 novembre 2026 ; 53,1 ko avec le socle shadcn, le 1er décembre 2026).
 - **Reconnaissance de texte sur photo** reportée (ADR 0002) ; import web par copier-coller (CORS).
 - **Notification du dîner** sans serveur : minuterie dans la page et agenda `.ics` (ADR 0003).
 - **Session à plusieurs** : une tâche active va à la personne libre qui a le moins travaillé ; le lavage de la planche après la viande crue fait partie de la découpe (spec 007).
