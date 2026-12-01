@@ -96,8 +96,8 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-// Import par adresse (partie A) : un faux relais remplace celui de Cloudflare.
-const RELAIS = 'https://relais.test/';
+// Favori « Vers Fournée » (partie A) : un faux site de recettes, servi par Playwright.
+const SITE = 'https://recettes.test/';
 const TARTE = {
   '@type': 'Recipe',
   name: 'Tarte aux pommes',
@@ -109,73 +109,100 @@ const TARTE = {
   ],
 };
 
-async function brancherRelais(page: Page, statut: number, json: unknown): Promise<string[]> {
-  const demandes: string[] = [];
-  await page.addInitScript({ content: `window.fourneeRelais = '${RELAIS}';` });
-  await page.route(`${RELAIS}**`, async (route) => {
-    demandes.push(new URL(route.request().url()).searchParams.get('adresse') ?? '');
-    await route.fulfill({ status: statut, json, headers: { 'access-control-allow-origin': '*' } });
+async function servirSite(page: Page): Promise<void> {
+  await page.route(`${SITE}**`, async (route) => {
+    const avecRecette = route.request().url().endsWith('/tarte');
+    const jsonld = avecRecette
+      ? { '@context': 'https://schema.org', '@graph': [{ '@type': 'WebSite', name: 'Recettes' }, TARTE] }
+      : { '@context': 'https://schema.org', '@type': 'Article', name: 'Mon blog' };
+    await route.fulfill({
+      contentType: 'text/html; charset=utf-8',
+      body: `<!doctype html><html lang="fr"><head><title>Page</title><script type="application/ld+json">${JSON.stringify(jsonld)}</script></head><body><h1>Page</h1></body></html>`,
+    });
   });
-  return demandes;
 }
 
-async function ouvrirImportWeb(page: Page) {
+/** Ouvre « Installer le favori » depuis l’import web et renvoie le code du favori. */
+async function installerFavori(page: Page): Promise<string> {
   await page.goto('./#recettes');
   await page.getByRole('button', { name: 'Depuis une page web' }).click();
-  return page.getByRole('dialog', { name: 'Depuis une page web' });
+  await page
+    .getByRole('dialog', { name: 'Depuis une page web' })
+    .getByRole('button', { name: 'Installer le favori' })
+    .click();
+  const favori = page.getByRole('dialog', { name: 'Le favori « Vers Fournée »' });
+  await expect(favori).toBeVisible();
+  const code = (await favori.getByRole('link', { name: 'Vers Fournée' }).getAttribute('href')) ?? '';
+  expect(code.startsWith('javascript:')).toBe(true);
+  return code;
 }
 
-test('importer depuis une adresse : la recette arrive dans l’éditeur, avec sa page d’origine', async ({
-  page,
-}) => {
-  const demandes = await brancherRelais(page, 200, { recette: TARTE, adresse: 'https://exemple.fr/tarte' });
-  const dialogue = await ouvrirImportWeb(page);
-  await expect(dialogue).toContainText('relais de Fournée');
-  await dialogue.getByLabel('Adresse de la page').fill('https://exemple.fr/tarte');
-  await dialogue.getByRole('button', { name: 'Importer depuis l’adresse' }).click();
-  const editeur = page.getByRole('dialog').filter({ has: page.getByLabel('Nom') });
-  await expect(editeur.getByLabel('Nom')).toHaveValue('Tarte aux pommes');
-  await expect(editeur.getByLabel('Portions')).toHaveValue('6');
-  expect(demandes).toEqual(['https://exemple.fr/tarte']);
-  await editeur.getByRole('button', { name: 'Enregistrer la recette' }).click();
-  await expect(page.locator('main h1')).toHaveText('Tarte aux pommes');
-  await expect(page.getByRole('link', { name: 'Page d’origine' })).toHaveAttribute(
-    'href',
-    'https://exemple.fr/tarte',
-  );
-});
+/** Ce que fait le navigateur quand on touche le favori : exécuter son script sur la page ouverte. */
+const toucherFavori = (page: Page, code: string) =>
+  page.evaluate(decodeURIComponent(code.slice('javascript:'.length)));
 
-test('importer depuis une adresse : une page sans recette laisse le collage', async ({ page }) => {
-  await brancherRelais(page, 404, { erreur: 'aucune-recette' });
-  const dialogue = await ouvrirImportWeb(page);
-  await dialogue.getByLabel('Adresse de la page').fill('https://exemple.fr/blog');
-  await dialogue.getByRole('button', { name: 'Importer depuis l’adresse' }).click();
-  await expect(dialogue.getByRole('alert')).toContainText('pas de recette lisible');
-  await expect(dialogue.getByLabel('Code de la page ou texte de la recette')).toBeVisible();
-});
-
-test('une page partagée vers Fournée s’importe toute seule', async ({ page }) => {
-  await brancherRelais(page, 200, { recette: TARTE, adresse: 'https://exemple.fr/tarte' });
-  await page.goto('./?titre=Tarte&adresse=https%3A%2F%2Fexemple.fr%2Ftarte');
+test('favori « Vers Fournée » : sur la page d’une recette, il l’envoie dans Fournée', async ({ page }) => {
+  await servirSite(page);
+  const code = await installerFavori(page);
+  await page.goto(`${SITE}tarte`);
+  await toucherFavori(page, code);
+  await expect(page).toHaveURL(/\/cooking\/#recettes$/);
   await expect(page.getByLabel('Nom')).toHaveValue('Tarte aux pommes');
+  await expect(page.getByLabel('Portions')).toHaveValue('6');
+  await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await expect(page.locator('main h1')).toHaveText('Tarte aux pommes');
+  await expect(page.getByRole('link', { name: 'Page d’origine' })).toHaveAttribute('href', `${SITE}tarte`);
 });
 
-test('sans relais en ligne : pas d’import par adresse, le collage comme avant', async ({ page }) => {
-  const dialogue = await ouvrirImportWeb(page);
-  await expect(dialogue.getByRole('button', { name: 'Importer depuis l’adresse' })).toHaveCount(0);
-  await expect(dialogue.getByLabel('Code de la page ou texte de la recette')).toBeVisible();
-  await expect(dialogue.getByLabel('Adresse de la page (facultatif)')).toBeVisible();
+test('favori « Vers Fournée » : une page sans recette le dit, sans quitter la page', async ({ page }) => {
+  await servirSite(page);
+  const code = await installerFavori(page);
+  await page.goto(`${SITE}blog`);
+  const alerte = page.waitForEvent('dialog');
+  void toucherFavori(page, code);
+  const message = await alerte;
+  expect(message.message()).toContain('pas de recette lisible');
+  await message.accept();
+  await expect(page).toHaveURL(`${SITE}blog`);
+});
+
+test('favori « Vers Fournée » : son code se copie, et sur iPhone la marche à suivre parle de signets', async ({
+  page,
+  context,
+  browser,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const code = await installerFavori(page);
+  await page.getByRole('button', { name: 'Copier le code du favori' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Code du favori copié' })).toBeAttached();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
+
+  const iphone = await (
+    await browser.newContext({
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+    })
+  ).newPage();
+  await iphone.goto('./#recettes');
+  await iphone.getByRole('button', { name: 'Depuis une page web' }).click();
+  await iphone.getByRole('button', { name: 'Installer le favori' }).click();
+  const favori = iphone.getByRole('dialog', { name: 'Le favori « Vers Fournée »' });
+  await expect(favori).toContainText('Ajouter un signet');
+  await expect(favori.getByRole('link', { name: 'Vers Fournée' })).toHaveCount(0);
+  await iphone.context().close();
 });
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`import par adresse à 360 px en thème ${theme}`, async ({ page }) => {
-    await brancherRelais(page, 404, { erreur: 'aucune-recette' });
+  test(`favori « Vers Fournée » à 360 px en thème ${theme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
     await page.setViewportSize({ width: 360, height: 740 });
-    const dialogue = await ouvrirImportWeb(page);
-    await dialogue.getByLabel('Adresse de la page').fill('https://exemple.fr/blog');
-    await dialogue.getByRole('button', { name: 'Importer depuis l’adresse' }).click();
-    await expect(dialogue.getByRole('alert')).toBeVisible();
+    await page.goto('./#recettes');
+    await page.getByRole('button', { name: 'Depuis une page web' }).click();
+    await expect(page.getByRole('dialog', { name: 'Depuis une page web' })).toBeVisible();
+    expect(await debordement(page)).toBe(0);
+    expect(await violationsAxe(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Installer le favori' }).click();
+    await expect(page.getByRole('dialog', { name: 'Le favori « Vers Fournée »' })).toBeVisible();
     expect(await debordement(page)).toBe(0);
     expect(await violationsAxe(page)).toEqual([]);
   });

@@ -18,6 +18,7 @@ import { rafraichirStock } from './app/stock-etat';
 import { route } from './app/etat';
 import { demarrerInstallation } from './app/installation';
 import { lireAncre } from './app/routage';
+import { lireImportFavori } from './domaine/import-favori';
 import { demarrerTypographie } from './app/typographie-dom';
 
 const montage = document.getElementById('app');
@@ -30,6 +31,13 @@ if (recu.has('texte') || recu.has('adresse')) {
   const adresse = recu.get('adresse') ?? /https?:\/\/\S+/.exec(texte)?.[0] ?? '';
   history.replaceState(null, '', `${location.pathname}#recettes`);
   void import('./ecrans/recettes/ImportWeb').then((m) => (m.importWeb.value = { texte, adresse }));
+}
+
+// Recette envoyée par le favori « Vers Fournée » (dans l’ancre : rien n’est parti vers un serveur).
+const envoyee = lireImportFavori(location.hash);
+if (envoyee) {
+  history.replaceState(null, '', `${location.pathname}#recettes`);
+  void import('./ecrans/recettes/ImportWeb').then((m) => (m.importWeb.value = { ...envoyee, auto: true }));
 }
 
 // Installation : capter l’invitation du navigateur avant qu’elle ne passe.

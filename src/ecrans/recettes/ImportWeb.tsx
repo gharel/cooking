@@ -1,54 +1,38 @@
 import { signal } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
-import { annoncer } from '../../app/annonces';
 import { Dialogue } from '../../app/Dialogue';
 import { Icone } from '../../app/icones';
 import { analyserIngredient } from '../../domaine/ingredients';
 import type { Recette } from '../../domaine/modele';
 import { lireRecetteWeb, type RecetteImportee } from '../../domaine/schema-org';
 import { nouvelIdentifiant } from '../../donnees/base';
-import { adresseRelais, chercherRecette } from '../../donnees/relais';
 import { ouvrirEditeur } from './etat-editeur';
+import { FavoriFournee } from './FavoriFournee';
 
-/** Import ouvert : contenu déjà connu (partage reçu d’une autre application) ou vide. */
-export const importWeb = signal<{ texte: string; adresse: string } | null>(null);
+/**
+ * Import ouvert : contenu déjà connu (partage reçu d’une autre application, recette envoyée par le favori
+ * « Vers Fournée ») ou vide. `auto` : lire tout de suite, sans attendre un geste.
+ */
+export const importWeb = signal<{ texte: string; adresse: string; auto?: boolean } | null>(null);
 
 function ImportWebOuvert({
   texteInitial,
   adresseInitiale,
+  auto,
 }: {
   texteInitial: string;
   adresseInitiale: string;
+  auto: boolean;
 }) {
   const [texte, setTexte] = useState(texteInitial);
   const [adresse, setAdresse] = useState(adresseInitiale);
   const [erreur, setErreur] = useState('');
-  const [lecture, setLecture] = useState(false);
-  const relais = adresseRelais() !== '';
+  const [favori, setFavori] = useState(false);
   const fermer = () => (importWeb.value = null);
-  /** Une page partagée vers Fournée : avec le relais, l’import de son adresse démarre seul. */
+  /** Recette envoyée par le favori : elle va droit à l’éditeur. */
   useEffect(() => {
-    if (relais && adresseInitiale) void importerAdresse(adresseInitiale);
+    if (auto) lire();
   }, []);
-  async function importerAdresse(cible = adresse) {
-    setErreur('');
-    setLecture(true);
-    annoncer('Lecture de la page…');
-    const resultat = await chercherRecette(cible);
-    setLecture(false);
-    if (!resultat.ok) {
-      setErreur(resultat.message);
-      return;
-    }
-    const lue = lireRecetteWeb(JSON.stringify(resultat.recette), resultat.adresse);
-    if (!lue || (lue.ingredients.length === 0 && !lue.instructions)) {
-      setErreur(
-        'Cette page ne contient pas de recette lisible par Fournée. Collez le texte de la recette ci-dessous.',
-      );
-      return;
-    }
-    ouvrir(lue);
-  }
   function lire() {
     const lue = lireRecetteWeb(texte, adresse.trim() || null);
     if (!lue || (lue.ingredients.length === 0 && !lue.instructions)) {
@@ -90,13 +74,9 @@ function ImportWebOuvert({
           <button type="button" class="bouton bouton-secondaire" onClick={fermer}>
             Annuler
           </button>
-          <button
-            type="button"
-            class={`bouton ${relais ? 'bouton-secondaire' : 'bouton-primaire'}`}
-            onClick={lire}
-          >
+          <button type="button" class="bouton bouton-primaire" onClick={lire}>
             <Icone nom="etincelles" />
-            {relais ? 'Lire le texte collé' : 'Lire la recette'}
+            Lire la recette
           </button>
         </>
       }
@@ -106,61 +86,40 @@ function ImportWebOuvert({
           {erreur}
         </p>
       )}
-      {relais ? (
-        <>
-          <p class="aide">
-            Collez l’adresse de la recette : Fournée la lit. L’adresse passe par le relais de Fournée, qui va
-            chercher la page et ne garde rien.
-          </p>
-          <label class="champ">
-            <span>Adresse de la page</span>
-            <input
-              type="url"
-              inputMode="url"
-              placeholder="https://"
-              value={adresse}
-              onInput={(e) => setAdresse(e.currentTarget.value)}
-            />
-          </label>
-          <div class="actions">
-            <button
-              type="button"
-              class="bouton bouton-primaire"
-              disabled={lecture || adresse.trim() === ''}
-              onClick={() => void importerAdresse()}
-            >
-              <Icone nom="lien" />
-              {lecture ? 'Lecture de la page…' : 'Importer depuis l’adresse'}
-            </button>
-          </div>
-          <p class="aide">Si la page n’a pas de recette lisible, collez son code ou son texte :</p>
-          <label class="champ">
-            <span>Code de la page ou texte de la recette</span>
-            <textarea rows={6} value={texte} onInput={(e) => setTexte(e.currentTarget.value)} />
-          </label>
-        </>
-      ) : (
-        <>
-          <p class="aide">
-            Sur la page de la recette, affichez le code source (ou partagez la page vers Fournée), copiez tout
-            et collez-le ici. Le texte d’une recette fonctionne aussi. Le navigateur ne peut pas lire la page
-            lui-même.
-          </p>
-          <label class="champ">
-            <span>Code de la page ou texte de la recette</span>
-            <textarea rows={8} value={texte} onInput={(e) => setTexte(e.currentTarget.value)} />
-          </label>
-          <label class="champ">
-            <span>Adresse de la page (facultatif)</span>
-            <input type="url" value={adresse} onInput={(e) => setAdresse(e.currentTarget.value)} />
-          </label>
-        </>
-      )}
+      <div class="astuce-favori">
+        <p>
+          <strong>En un geste :</strong> le favori « Vers Fournée » envoie ici la recette de la page que vous
+          lisez.
+        </p>
+        <button type="button" class="bouton bouton-secondaire" onClick={() => setFavori(true)}>
+          <Icone nom="lien" />
+          Installer le favori
+        </button>
+      </div>
+      <p class="aide">
+        Sinon, sur la page de la recette, affichez le code source (ou partagez la page vers Fournée), copiez
+        tout et collez-le ici. Le texte d’une recette fonctionne aussi.
+      </p>
+      <label class="champ">
+        <span>Code de la page ou texte de la recette</span>
+        <textarea rows={8} value={texte} onInput={(e) => setTexte(e.currentTarget.value)} />
+      </label>
+      <label class="champ">
+        <span>Adresse de la page (facultatif)</span>
+        <input type="url" value={adresse} onInput={(e) => setAdresse(e.currentTarget.value)} />
+      </label>
+      {favori && <FavoriFournee onFermer={() => setFavori(false)} />}
     </Dialogue>
   );
 }
 
 export function ImportWeb() {
   const ouvert = importWeb.value;
-  return ouvert ? <ImportWebOuvert texteInitial={ouvert.texte} adresseInitiale={ouvert.adresse} /> : null;
+  return ouvert ? (
+    <ImportWebOuvert
+      texteInitial={ouvert.texte}
+      adresseInitiale={ouvert.adresse}
+      auto={ouvert.auto ?? false}
+    />
+  ) : null;
 }

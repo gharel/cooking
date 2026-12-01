@@ -771,3 +771,23 @@ a.attribut {
   color: var(--texte-doux);
   font-weight: 600;
 }
+
+/* Import web : le favori « Vers Fournée » (spec 011, partie A). */
+.astuce-favori {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-m);
+  background: var(--surface-2);
+}
+.astuce-favori p {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+.lien-favori {
+  cursor: grab;
+}
