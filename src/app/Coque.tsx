@@ -44,7 +44,22 @@ function Marque({ classe }: { classe: string }) {
   return (
     <a class={classe} href="#semaine">
       <span class="logo">
-        <Icone nom="cocotte" />
+        <svg class="logo-dessin" viewBox="0 0 64 64" aria-hidden="true">
+          <g>
+            <path d="M14 27L48 19" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            <rect
+              x="28.5"
+              y="17.5"
+              width="7"
+              height="4.5"
+              rx="1.5"
+              transform="rotate(-13.2 32 19.75)"
+              fill="currentColor"
+            />
+          </g>
+          <path d="M11 33H53" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+          <path d="M15 36H49V45a6 6 0 0 1-6 6H21a6 6 0 0 1-6-6Z" fill="currentColor" />
+        </svg>
       </span>
       <span class="marque-texte">
         <strong>Fournée</strong>

@@ -1,6 +1,6 @@
 import { defineConfig, minimal2023Preset } from '@vite-pwa/assets-generator/config';
 
-const fond = { background: '#b4532a' };
+const fond = { background: '#9d4515' };
 // L’icône a déjà sa marge (le dessin occupe 40 px sur 64) : peu de marge en plus, sinon elle paraît minuscule.
 const marge = 0.1;
 

@@ -25,7 +25,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-md);
   background: transparent;
-  color: color-mix(in oklch, var(--texte) 65%, transparent);
+  color: color-mix(in oklab, var(--texte) 65%, transparent);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
