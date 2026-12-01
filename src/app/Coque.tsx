@@ -3,6 +3,7 @@ import { ChoixPlat } from '../ecrans/semaine/ChoixPlat';
 import { Annonces } from './annonces';
 import { BoutonInstaller } from './BoutonInstaller';
 import { BoutonTheme } from './BoutonTheme';
+import { LienPerso } from './LienPerso';
 import { route } from './etat';
 import { Icone, SpriteIcones } from './icones';
 import { aLaDemande } from './aLaDemande';
@@ -125,6 +126,7 @@ export function Coque() {
             <span class="barre-espace" />
             <BoutonInstaller />
             <BoutonTheme />
+            <LienPerso />
           </header>
           <main id="contenu" tabIndex={-1}>
             <Ecran courante={courante} />
