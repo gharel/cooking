@@ -535,22 +535,31 @@ a.attribut {
   flex-direction: column;
   gap: 6px;
 }
+/* Même disposition pour toutes les lignes, quelle que soit la longueur du nom : le rayon sous le nom
+   sur téléphone, dans une colonne de largeur fixe (menus alignés) quand la place le permet. */
 .apercu-ingredients li {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 6px 12px;
-  padding: 6px 10px;
+  padding: 8px 10px;
   border-radius: 10px;
   background: var(--surface-2);
   font-size: 0.9rem;
 }
+.apercu-ingredients li > span {
+  overflow-wrap: anywhere;
+}
 .apercu-ingredients select {
-  width: auto;
+  width: 100%;
   min-height: 36px;
   padding: 4px 8px;
   font-size: 0.85rem;
+}
+@media (min-width: 560px) {
+  .apercu-ingredients li {
+    grid-template-columns: minmax(0, 1fr) 13rem;
+  }
 }
 .etapes-editeur {
   display: flex;
