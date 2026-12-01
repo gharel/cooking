@@ -1,8 +1,14 @@
 import { signal } from '@preact/signals';
 import { ajouterJours, aujourdhui } from '../domaine/dates';
-import { DELAI_RAPPEL_JOURS, ETAT_SAUVEGARDE_VIDE, type EtatSauvegarde } from '../domaine/sauvegarde';
+import {
+  DELAI_RAPPEL_JOURS,
+  ETAT_SAUVEGARDE_VIDE,
+  TOUTES_LES_PARTIES,
+  type EtatSauvegarde,
+  type Partie,
+} from '../domaine/sauvegarde';
 import { obtenirBase } from '../donnees/base';
-import { exporter } from '../donnees/echange';
+import { exporterSauvegarde } from '../donnees/echange';
 import { enregistrerSauvegarde, lireSauvegarde } from '../donnees/sauvegarde';
 import { annoncer } from './annonces';
 
@@ -21,10 +27,13 @@ async function ecrire(etat: EtatSauvegarde): Promise<void> {
   await enregistrerSauvegarde(obtenirBase(), etat);
 }
 
-/** Exporte toute la bibliothèque (photos comprises) dans un fichier et note la date de la sauvegarde. */
-export async function telechargerExport(): Promise<void> {
-  const contenu = await exporter(obtenirBase());
-  const nom = `fournee-recettes-${contenu.exporteLe.slice(0, 10)}.json`;
+/**
+ * Télécharge une sauvegarde des parties choisies (tout par défaut : « Exporter maintenant » du rappel).
+ * Une sauvegarde qui contient les recettes note sa date : le rappel disparaît.
+ */
+export async function telechargerExport(choix: ReadonlySet<Partie> = TOUTES_LES_PARTIES): Promise<void> {
+  const contenu = await exporterSauvegarde(obtenirBase(), choix);
+  const nom = `fournee-sauvegarde-${contenu.exporteLe.slice(0, 10)}.json`;
   const url = URL.createObjectURL(new Blob([JSON.stringify(contenu, null, 2)], { type: 'application/json' }));
   const lien = document.createElement('a');
   lien.href = url;
@@ -32,7 +41,7 @@ export async function telechargerExport(): Promise<void> {
   lien.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   annoncer(`Export prêt : ${nom}`);
-  await ecrire({ derniere: contenu.exporteLe, reporteeJusquA: null });
+  if (choix.has('recettes')) await ecrire({ derniere: contenu.exporteLe, reporteeJusquA: null });
 }
 
 /** « Plus tard » : pas de rappel pendant quelques jours. */

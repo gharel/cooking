@@ -1,8 +1,16 @@
 import { RAYONS } from './dictionnaire';
+import type { Fournee } from './fournee';
 import { ORIGINES, POSTES, type Etape, type Ingredient, type Recette } from './modele';
+import type { Reglages } from './reglages';
+import type { Adresse } from './soir';
+import type { Plat, Reste } from './stock';
 
+/** Recettes seules : ancien export complet, et toujours le fichier d’une recette partagée. */
 export const FORMAT_EXPORT = 'fournee-recettes';
 export const VERSION_EXPORT = 1;
+/** Sauvegarde complète, chaque partie au choix (spec 010, ADR 0004). */
+export const FORMAT_SAUVEGARDE = 'fournee-sauvegarde';
+export const VERSION_SAUVEGARDE = 1;
 
 export interface PhotoExportee {
   id: string;
@@ -133,17 +141,221 @@ export function lireExport(donnees: unknown): Lecture {
   if (!Array.isArray(donnees.recettes) || !Array.isArray(donnees.photos) || !estChaine(donnees.exporteLe))
     return { ok: false, erreurs: ['Export incomplet : recettes, photos ou date manquantes.'] };
 
-  const erreurs = donnees.recettes.flatMap((r, i) => verifierRecette(r, `recettes[${i}]`));
-  donnees.photos.forEach((p, i) => {
-    if (!estObjet(p) || !estChaine(p.id) || !estChaine(p.type) || !estChaine(p.donnees))
-      erreurs.push(`photos[${i}] : photo invalide`);
-  });
-  const photos = new Set((donnees.photos as Objet[]).map((p) => p.id));
-  (donnees.recettes as Objet[]).forEach((r, i) => {
-    if (estListeDeChaines(r.photos))
-      for (const id of r.photos)
-        if (!photos.has(id)) erreurs.push(`recettes[${i}].photos : photo ${id} absente du fichier`);
-  });
+  const erreurs = verifierRecettesEtPhotos(donnees.recettes, donnees.photos, '');
   if (erreurs.length > 0) return { ok: false, erreurs };
   return { ok: true, contenu: donnees as unknown as Export };
+}
+
+/** Recettes et photos d’un fichier ; sans photos (`null`), les recettes peuvent en citer : elles sont ignorées. */
+function verifierRecettesEtPhotos(recettes: unknown[], photos: unknown[] | null, prefixe: string): string[] {
+  const erreurs = recettes.flatMap((r, i) => verifierRecette(r, `${prefixe}recettes[${i}]`));
+  if (photos === null) return erreurs;
+  photos.forEach((p, i) => {
+    if (!estObjet(p) || !estChaine(p.id) || !estChaine(p.type) || !estChaine(p.donnees))
+      erreurs.push(`${prefixe}photos[${i}] : photo invalide`);
+  });
+  const ids = new Set((photos as Objet[]).map((p) => p.id));
+  (recettes as Objet[]).forEach((r, i) => {
+    if (estObjet(r) && estListeDeChaines(r.photos))
+      for (const id of r.photos)
+        if (!ids.has(id)) erreurs.push(`${prefixe}recettes[${i}].photos : photo ${id} absente du fichier`);
+  });
+  return erreurs;
+}
+
+// Sauvegarde complète --------------------------------------------------------------------------------
+
+/** Ce que peut contenir une sauvegarde ; une clé absente veut dire « non exportée ». */
+export interface ContenuSauvegarde {
+  recettes?: Recette[];
+  photos?: PhotoExportee[];
+  /** Fournée non terminée, ou `null` s’il n’y en avait pas. */
+  semaine?: Fournee | null;
+  historique?: Fournee[];
+  plats?: Plat[];
+  restes?: Reste[];
+  adresses?: Adresse[];
+  /** Sans `notificationDiner`, propre à chaque appareil. */
+  reglages?: Omit<Reglages, 'notificationDiner'>;
+}
+
+export interface Sauvegarde {
+  format: typeof FORMAT_SAUVEGARDE;
+  version: number;
+  exporteLe: string;
+  contenu: ContenuSauvegarde;
+}
+
+/** Un fichier lu, quel que soit son format : l’ancien export devient une sauvegarde des seules recettes. */
+export type LectureFichier =
+  | { ok: true; format: 'recettes' | 'sauvegarde'; exporteLe: string; contenu: ContenuSauvegarde }
+  | { ok: false; erreurs: string[] };
+
+type Test = (x: unknown) => boolean;
+const estListeDe =
+  (test: Test): Test =>
+  (x) =>
+    Array.isArray(x) && x.every(test);
+const ouNull =
+  (test: Test): Test =>
+  (x) =>
+    x === null || test(x);
+const estIdentifiant: Test = (x) => estChaine(x) && x !== '';
+
+function verifierChamps(v: unknown, chemin: string, champs: [string, Test][], erreurs: string[]): void {
+  if (!estObjet(v)) {
+    erreurs.push(`${chemin} : valeur invalide`);
+    return;
+  }
+  for (const [nom, test] of champs) if (!test(v[nom])) erreurs.push(`${chemin}.${nom} : valeur invalide`);
+}
+
+const estPlatDeFournee: Test = (x) => estObjet(x) && estChaine(x.recetteId) && estNombre(x.portions);
+const estRepas: Test = (x) =>
+  estObjet(x) &&
+  estChaine(x.jour) &&
+  (x.moment === 'midi' || x.moment === 'soir') &&
+  estChaineOuNull(x.recetteId) &&
+  estChaineOuNull(x.platId) &&
+  (x.dehors === undefined || estBooleen(x.dehors));
+const estEtatSession: Test = (x) =>
+  estObjet(x) &&
+  estNombre(x.debut) &&
+  estObjet(x.figees) &&
+  estListeDeChaines(x.faites) &&
+  estNombre(x.prevue) &&
+  estNombre(x.sequentielle);
+const estBilan: Test = (x) =>
+  estObjet(x) &&
+  estChaine(x.termineeLe) &&
+  ['dureePrevue', 'dureeReelle', 'dureeSequentielle', 'plats', 'portions'].every((k) => estNombre(x[k]));
+
+const CHAMPS_FOURNEE: [string, Test][] = [
+  ['id', estIdentifiant],
+  ['statut', (x) => x === 'preparation' || x === 'session' || x === 'terminee'],
+  ['sessionLe', estChaine],
+  ['heure', estChaine],
+  ['plats', estListeDe(estPlatDeFournee)],
+  ['repas', estListeDe(estRepas)],
+  ['coches', estListeDeChaines],
+  ['veilleFaite', estListeDeChaines],
+  ['session', ouNull(estEtatSession)],
+  ['bilan', ouNull(estBilan)],
+  ['creeLe', estChaine],
+  ['modifieLe', estChaine],
+];
+const CHAMPS_PLAT: [string, Test][] = [
+  ['id', estIdentifiant],
+  ['recetteId', estChaineOuNull],
+  ['nom', estChaine],
+  ['portions', estNombre],
+  ['lieu', (x) => x === 'frigo' || x === 'congelateur'],
+  ['prepareLe', estChaine],
+  ['limite', estChaine],
+  ['fourneeId', estChaineOuNull],
+];
+const CHAMPS_RESTE: [string, Test][] = [
+  ['id', estIdentifiant],
+  ['nom', estChaine],
+  ['cle', estChaine],
+  ['quantite', estNombreOuNull],
+  ['unite', estChaineOuNull],
+  ['vite', estBooleen],
+  ['ajouteLe', estChaine],
+];
+const CHAMPS_ADRESSE: [string, Test][] = [
+  ['id', estIdentifiant],
+  ...(['nom', 'type', 'adresse', 'telephone', 'lien'] as const).map((k): [string, Test] => [k, estChaine]),
+];
+const CHAMPS_REGLAGES: [string, Test][] = [
+  ['personnes', (x) => estNombre(x) && x >= 1],
+  ['placard', estListeDeChaines],
+  ['equipement', (x) => estObjet(x) && estNombre(x.feux) && estNombre(x.fours) && estNombre(x.cuisiniers)],
+  ['participants', (x) => estListeDeChaines(x) && x.length > 0],
+  ['laveVaisselle', estBooleen],
+  ['heureDiner', estChaine],
+  [
+    'choixDuSoir',
+    ouNull(
+      (x) => estObjet(x) && estChaine(x.jour) && estChaineOuNull(x.recetteId) && estChaineOuNull(x.adresseId),
+    ),
+  ],
+];
+
+function verifierListe(v: unknown, nom: string, champs: [string, Test][], erreurs: string[]): void {
+  if (!Array.isArray(v)) {
+    erreurs.push(`${nom} : liste attendue`);
+    return;
+  }
+  v.forEach((x, i) => verifierChamps(x, `${nom}[${i}]`, champs, erreurs));
+}
+
+/** Lit une sauvegarde complète. Une seule partie invalide et tout le fichier est refusé. */
+export function lireSauvegarde(donnees: unknown): LectureFichier {
+  if (!estObjet(donnees) || donnees.format !== FORMAT_SAUVEGARDE)
+    return { ok: false, erreurs: ['Ce fichier n’est pas une sauvegarde Fournée.'] };
+  if (!estNombre(donnees.version) || donnees.version > VERSION_SAUVEGARDE)
+    return {
+      ok: false,
+      erreurs: [
+        'Cette sauvegarde vient d’une version plus récente de Fournée. Mettez Fournée à jour, puis réessayez.',
+      ],
+    };
+  if (donnees.version !== VERSION_SAUVEGARDE)
+    return {
+      ok: false,
+      erreurs: [`Version de sauvegarde non prise en charge : ${String(donnees.version)}.`],
+    };
+  if (!estChaine(donnees.exporteLe) || !estObjet(donnees.contenu))
+    return { ok: false, erreurs: ['Sauvegarde incomplète : date ou contenu manquants.'] };
+
+  const c = donnees.contenu;
+  const erreurs: string[] = [];
+  if ('photos' in c && !('recettes' in c)) erreurs.push('photos : présentes sans les recettes');
+  if ('recettes' in c) {
+    if (!Array.isArray(c.recettes)) erreurs.push('recettes : liste attendue');
+    else if ('photos' in c && !Array.isArray(c.photos)) erreurs.push('photos : liste attendue');
+    else
+      erreurs.push(
+        ...verifierRecettesEtPhotos(c.recettes, 'photos' in c ? (c.photos as unknown[]) : null, ''),
+      );
+  }
+  if ('semaine' in c && c.semaine !== null) {
+    verifierChamps(c.semaine, 'semaine', CHAMPS_FOURNEE, erreurs);
+    if (estObjet(c.semaine) && c.semaine.statut === 'terminee') erreurs.push('semaine : déjà terminée');
+  }
+  if ('historique' in c) {
+    verifierListe(c.historique, 'historique', CHAMPS_FOURNEE, erreurs);
+    if (Array.isArray(c.historique) && c.historique.some((f) => estObjet(f) && f.statut !== 'terminee'))
+      erreurs.push('historique : une session n’est pas terminée');
+  }
+  if ('plats' in c) verifierListe(c.plats, 'plats', CHAMPS_PLAT, erreurs);
+  if ('restes' in c) verifierListe(c.restes, 'restes', CHAMPS_RESTE, erreurs);
+  if ('adresses' in c) verifierListe(c.adresses, 'adresses', CHAMPS_ADRESSE, erreurs);
+  if ('reglages' in c) verifierChamps(c.reglages, 'reglages', CHAMPS_REGLAGES, erreurs);
+  if (erreurs.length > 0) return { ok: false, erreurs };
+
+  // Seules les parties connues sont gardées : une clé inconnue (version future compatible) est ignorée.
+  const contenu: ContenuSauvegarde = {};
+  for (const cle of [
+    'recettes',
+    'photos',
+    'semaine',
+    'historique',
+    'plats',
+    'restes',
+    'adresses',
+    'reglages',
+  ] as const)
+    if (cle in c) (contenu as Record<string, unknown>)[cle] = c[cle];
+  return { ok: true, format: 'sauvegarde', exporteLe: donnees.exporteLe, contenu };
+}
+
+/** Lit un fichier importé : sauvegarde complète, ou ancien export des recettes (recette partagée comprise). */
+export function lireFichier(donnees: unknown): LectureFichier {
+  if (estObjet(donnees) && donnees.format === FORMAT_SAUVEGARDE) return lireSauvegarde(donnees);
+  const ancien = lireExport(donnees);
+  if (!ancien.ok) return ancien;
+  const { recettes, photos, exporteLe } = ancien.contenu;
+  return { ok: true, format: 'recettes', exporteLe, contenu: { recettes, photos } };
 }

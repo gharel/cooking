@@ -3,13 +3,15 @@ import { annoncer } from '../../app/annonces';
 import { chargee, manquantes, persistant, rafraichir, recettes } from '../../app/bibliotheque-etat';
 import { Icone } from '../../app/icones';
 import { RappelSauvegarde } from '../../app/RappelSauvegarde';
-import { telechargerExport } from '../../app/sauvegarde-etat';
 import { ancreFiche } from '../../app/routage';
 import { FILTRES, filtrerRecettes, type Filtre } from '../../domaine/bibliotheque';
+import { lireFichier as lireFichierImporte } from '../../domaine/validation';
 import { obtenirBase } from '../../donnees/base';
 import { importer } from '../../donnees/echange';
 import { installerRecettesDeDepart } from '../../donnees/recettes';
 import { Etiquettes, resume, teinte } from './commun';
+import { exportOuvert } from './DialogueExport';
+import { importOuvert } from './DialogueImport';
 import { ouvrirEditeur } from './etat-editeur';
 import { importWeb } from './ImportWeb';
 
@@ -45,7 +47,14 @@ export function Bibliotheque({ message }: { message?: string | undefined }) {
       setErreursImport(['Ce fichier n’est pas un fichier JSON lisible.']);
       return;
     }
-    const resultat = await importer(obtenirBase(), donnees);
+    // Sauvegarde complète : on choisit ce qu’on en importe ; ancien export : les recettes, comme avant.
+    const lecture = lireFichierImporte(donnees);
+    if (lecture.ok && lecture.format === 'sauvegarde') {
+      setErreursImport([]);
+      importOuvert.value = { exporteLe: lecture.exporteLe, contenu: lecture.contenu };
+      return;
+    }
+    const resultat = lecture.ok ? await importer(obtenirBase(), donnees) : lecture;
     if (!resultat.ok) {
       setErreursImport(resultat.erreurs);
       return;
@@ -85,7 +94,7 @@ export function Bibliotheque({ message }: { message?: string | undefined }) {
             aria-hidden="true"
             onChange={lireFichier}
           />
-          <button type="button" class="bouton bouton-secondaire" onClick={telechargerExport}>
+          <button type="button" class="bouton bouton-secondaire" onClick={() => (exportOuvert.value = true)}>
             <Icone nom="exporter" />
             Exporter
           </button>

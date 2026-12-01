@@ -3,6 +3,8 @@ import type { FunctionComponent } from 'preact';
 import type { Recette } from '../domaine/modele';
 import { chargee, recettes } from '../app/bibliotheque-etat';
 import { Bibliotheque } from './recettes/Bibliotheque';
+import { DialogueExport } from './recettes/DialogueExport';
+import { DialogueImport } from './recettes/DialogueImport';
 import { editeur } from './recettes/etat-editeur';
 import { Fiche } from './recettes/Fiche';
 import { ImportWeb } from './recettes/ImportWeb';
@@ -38,6 +40,8 @@ export function Recettes({ recette }: { recette: string | undefined }) {
         />
       )}
       <ImportWeb />
+      <DialogueExport />
+      <DialogueImport />
       <EditeurALaDemande />
     </>
   );

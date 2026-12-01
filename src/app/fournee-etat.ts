@@ -33,6 +33,9 @@ export function modifierFournee(modification: (f: Fournee) => Fournee): Promise<
   return ecritures;
 }
 
+/** Attend que les écritures de la fournée en file soient faites (avant d’importer une sauvegarde). */
+export const attendreEcritures = (): Promise<void> => ecritures;
+
 export async function modifierReglages(modification: (r: Reglages) => Reglages): Promise<void> {
   const nouveaux = modification(reglages.value);
   reglages.value = nouveaux;

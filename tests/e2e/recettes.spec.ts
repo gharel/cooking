@@ -178,11 +178,22 @@ test('export puis import dans un navigateur vierge ; un fichier invalide est ref
   await expect(page.locator('main h1')).toHaveText('Hachis parmentier de maman');
   await page.goto('./#recettes');
   await expect(cartes(page)).toHaveCount(25);
-  const telechargement = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exporter' }).click();
-  const fichier = await (await telechargement).path();
-  const contenu = readFileSync(fichier, 'utf8');
-  expect(JSON.parse(contenu).recettes).toHaveLength(25);
+  const telechargement = page.waitForEvent('download');
+  await page
+    .getByRole('dialog', { name: 'Que voulez-vous exporter ?' })
+    .getByRole('button', { name: 'Télécharger' })
+    .click();
+  const sauvegarde = JSON.parse(readFileSync(await (await telechargement).path(), 'utf8'));
+  expect(sauvegarde.contenu.recettes).toHaveLength(25);
+  // L’ancien format (recettes seules) reste importé directement, sans dialogue.
+  const contenu = JSON.stringify({
+    format: 'fournee-recettes',
+    version: 1,
+    exporteLe: sauvegarde.exporteLe,
+    recettes: sauvegarde.contenu.recettes,
+    photos: sauvegarde.contenu.photos ?? [],
+  });
 
   const vierge = await (await browser.newContext()).newPage();
   await bibliotheque(vierge);

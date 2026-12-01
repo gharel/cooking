@@ -652,3 +652,55 @@ a.attribut {
   background: var(--froid-doux);
   color: var(--froid);
 }
+
+/* Sauvegarde complète (spec 010) : une case par partie, avec son compte. */
+.parties {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.partie {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-m);
+  background: var(--surface);
+  cursor: pointer;
+}
+.partie input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--primaire);
+}
+.partie-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.partie-nom {
+  font-weight: 600;
+}
+.partie-detail {
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+  overflow-wrap: anywhere;
+}
+.partie-remplace {
+  display: block;
+  margin-top: 2px;
+  color: var(--bientot);
+}
+.partie-desactivee {
+  cursor: default;
+  background: var(--surface-2);
+}
