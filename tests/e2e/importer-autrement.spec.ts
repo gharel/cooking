@@ -95,3 +95,88 @@ for (const theme of ['light', 'dark'] as const) {
     expect(await violationsAxe(page)).toEqual([]);
   });
 }
+
+// Import par adresse (partie A) : un faux relais remplace celui de Cloudflare.
+const RELAIS = 'https://relais.test/';
+const TARTE = {
+  '@type': 'Recipe',
+  name: 'Tarte aux pommes',
+  recipeYield: '6',
+  recipeIngredient: ['1 pâte brisée', '4 pommes', '50 g de sucre'],
+  recipeInstructions: [
+    { '@type': 'HowToStep', text: 'Étaler la pâte.' },
+    { '@type': 'HowToStep', text: 'Cuire 35 min à 180 °C.' },
+  ],
+};
+
+async function brancherRelais(page: Page, statut: number, json: unknown): Promise<string[]> {
+  const demandes: string[] = [];
+  await page.addInitScript({ content: `window.fourneeRelais = '${RELAIS}';` });
+  await page.route(`${RELAIS}**`, async (route) => {
+    demandes.push(new URL(route.request().url()).searchParams.get('adresse') ?? '');
+    await route.fulfill({ status: statut, json, headers: { 'access-control-allow-origin': '*' } });
+  });
+  return demandes;
+}
+
+async function ouvrirImportWeb(page: Page) {
+  await page.goto('./#recettes');
+  await page.getByRole('button', { name: 'Depuis une page web' }).click();
+  return page.getByRole('dialog', { name: 'Depuis une page web' });
+}
+
+test('importer depuis une adresse : la recette arrive dans l’éditeur, avec sa page d’origine', async ({
+  page,
+}) => {
+  const demandes = await brancherRelais(page, 200, { recette: TARTE, adresse: 'https://exemple.fr/tarte' });
+  const dialogue = await ouvrirImportWeb(page);
+  await expect(dialogue).toContainText('relais de Fournée');
+  await dialogue.getByLabel('Adresse de la page').fill('https://exemple.fr/tarte');
+  await dialogue.getByRole('button', { name: 'Importer depuis l’adresse' }).click();
+  const editeur = page.getByRole('dialog').filter({ has: page.getByLabel('Nom') });
+  await expect(editeur.getByLabel('Nom')).toHaveValue('Tarte aux pommes');
+  await expect(editeur.getByLabel('Portions')).toHaveValue('6');
+  expect(demandes).toEqual(['https://exemple.fr/tarte']);
+  await editeur.getByRole('button', { name: 'Enregistrer la recette' }).click();
+  await expect(page.locator('main h1')).toHaveText('Tarte aux pommes');
+  await expect(page.getByRole('link', { name: 'Page d’origine' })).toHaveAttribute(
+    'href',
+    'https://exemple.fr/tarte',
+  );
+});
+
+test('importer depuis une adresse : une page sans recette laisse le collage', async ({ page }) => {
+  await brancherRelais(page, 404, { erreur: 'aucune-recette' });
+  const dialogue = await ouvrirImportWeb(page);
+  await dialogue.getByLabel('Adresse de la page').fill('https://exemple.fr/blog');
+  await dialogue.getByRole('button', { name: 'Importer depuis l’adresse' }).click();
+  await expect(dialogue.getByRole('alert')).toContainText('pas de recette lisible');
+  await expect(dialogue.getByLabel('Code de la page ou texte de la recette')).toBeVisible();
+});
+
+test('une page partagée vers Fournée s’importe toute seule', async ({ page }) => {
+  await brancherRelais(page, 200, { recette: TARTE, adresse: 'https://exemple.fr/tarte' });
+  await page.goto('./?titre=Tarte&adresse=https%3A%2F%2Fexemple.fr%2Ftarte');
+  await expect(page.getByLabel('Nom')).toHaveValue('Tarte aux pommes');
+});
+
+test('sans relais en ligne : pas d’import par adresse, le collage comme avant', async ({ page }) => {
+  const dialogue = await ouvrirImportWeb(page);
+  await expect(dialogue.getByRole('button', { name: 'Importer depuis l’adresse' })).toHaveCount(0);
+  await expect(dialogue.getByLabel('Code de la page ou texte de la recette')).toBeVisible();
+  await expect(dialogue.getByLabel('Adresse de la page (facultatif)')).toBeVisible();
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`import par adresse à 360 px en thème ${theme}`, async ({ page }) => {
+    await brancherRelais(page, 404, { erreur: 'aucune-recette' });
+    await page.emulateMedia({ colorScheme: theme });
+    await page.setViewportSize({ width: 360, height: 740 });
+    const dialogue = await ouvrirImportWeb(page);
+    await dialogue.getByLabel('Adresse de la page').fill('https://exemple.fr/blog');
+    await dialogue.getByRole('button', { name: 'Importer depuis l’adresse' }).click();
+    await expect(dialogue.getByRole('alert')).toBeVisible();
+    expect(await debordement(page)).toBe(0);
+    expect(await violationsAxe(page)).toEqual([]);
+  });
+}

@@ -1,0 +1,5 @@
+# Relais de Fournée (ADR 0005) : `npx wrangler@4 login`, puis `npx wrangler@4 deploy --config outils/relais/wrangler.toml`.
+name = "fournee-relais"
+main = "relais.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
