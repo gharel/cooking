@@ -1,6 +1,6 @@
 # 011 : importer une recette depuis une adresse web, une photo de fiche ou la dictée
 
-- Statut : **validée** le 1er décembre 2026 par l’utilisateur (« ok valide les 2 specs, implemente »), avec les recommandations de la fin de la spec : relais créé (ADR 0005), B2 reportée après l’essai d’« Analyser le texte », ordre C, B1, A
+- Statut : **livrée** le 1er décembre 2026 (commits 744b425 et 1ad1d64), après validation par l’utilisateur le même jour (« ok valide les 2 specs, implemente ») avec les recommandations de la fin de la spec. Parties B1 et C en service ; partie A codée et testée, **relais pas encore en ligne** (compte Cloudflare de l’utilisateur à créer, voir ADR 0005) ; partie B2 reportée
 - Lot : 10 (voir `docs/PLAN.md`, section 10), en trois parties livrables séparément : A, B et C
 - Décisions : voir la fin de la spec (prises avec la validation)
 
@@ -20,20 +20,20 @@ On colle une adresse (ou on partage la page vers Fournée), et la recette arrive
 
 Comme le navigateur ne peut pas lire la page lui-même, il faut un **petit relais** : un service en ligne qui va chercher la page et ne renvoie que la recette. Proposition : un Cloudflare Worker (offre gratuite, environ 50 lignes) qui n’accepte que des adresses `http` ou `https`, limite la taille et le temps de réponse, ne garde rien, ne répond qu’à `gharel.github.io` et renvoie seulement le JSON-LD `Recipe` de la page.
 
-- [ ] Dans « Depuis une page web », un champ « Adresse de la page » et « Importer » : la recette (nom, portions, ingrédients, étapes, durées) s’affiche pour relecture, avec l’adresse comme source.
-- [ ] Une page partagée vers Fournée installée lance l’import de son adresse sans autre geste.
-- [ ] Page sans recette structurée, site qui refuse, hors ligne ou relais injoignable : un message dit pourquoi, et le collage du texte reste proposé dans le même dialogue.
-- [ ] Le relais refuse toute adresse qui n’est pas `http` ou `https` et toute réponse trop grosse (tests du relais).
-- [ ] Le dialogue dit, avant le premier import, que l’adresse passe par le relais de Fournée, qui ne garde rien.
+- [x] Dans « Depuis une page web », un champ « Adresse de la page » et « Importer » : la recette (nom, portions, ingrédients, étapes, durées) s’affiche pour relecture, avec l’adresse comme source.
+- [x] Une page partagée vers Fournée installée lance l’import de son adresse sans autre geste.
+- [x] Page sans recette structurée, site qui refuse, hors ligne ou relais injoignable : un message dit pourquoi, et le collage du texte reste proposé dans le même dialogue.
+- [x] Le relais refuse toute adresse qui n’est pas `http` ou `https` et toute réponse trop grosse (tests du relais).
+- [x] Le dialogue dit, avant le premier import, que l’adresse passe par le relais de Fournée, qui ne garde rien.
 
 ## B. Depuis une photo de la fiche
 
 **B1, sans rien télécharger.** Les téléphones savent déjà lire le texte d’une photo, sur l’appareil : sur iPhone, « Analyser le texte » (iOS 15 et plus, texte imprimé et écriture lisible, en français) ; sur Android, Google Lens, « Copier le texte ». L’application y conduit au lieu de refaire moins bien.
 
-- [ ] Dans l’éditeur, à côté du champ « La recette, telle qu’on la raconte », un bouton « Depuis une photo » ouvre une marche à suivre adaptée à l’appareil : sur iPhone, toucher le champ puis « Analyser le texte » et viser la fiche ; sur Android, Google Lens. La photo de la fiche peut toujours être jointe à la recette.
-- [ ] Le texte inséré par le téléphone est traité comme un texte tapé : « Proposer les étapes » le structure.
+- [x] Dans l’éditeur, à côté du champ « La recette, telle qu’on la raconte », un bouton « Depuis une photo » ouvre une marche à suivre adaptée à l’appareil : sur iPhone, toucher le champ puis « Analyser le texte » et viser la fiche ; sur Android, Google Lens. La photo de la fiche peut toujours être jointe à la recette.
+- [x] Le texte inséré par le téléphone est traité comme un texte tapé : « Proposer les étapes » le structure.
 
-**B2, lecture dans l’application (option).** Tesseract.js, chargé seulement quand on choisit « Lire la photo » dans l’éditeur : 3 à 5 Mo la première fois, puis disponible hors ligne. Fiable sur un texte imprimé (livre, magazine, page imprimée), peu sur l’écriture à la main.
+**B2, lecture dans l’application (option, reportée après l’essai d’« Analyser le texte »).** Tesseract.js, chargé seulement quand on choisit « Lire la photo » dans l’éditeur : 3 à 5 Mo la première fois, puis disponible hors ligne. Fiable sur un texte imprimé (livre, magazine, page imprimée), peu sur l’écriture à la main.
 
 - [ ] « Lire la photo » sur la photo de la fiche : progression affichée, texte reconnu placé dans le champ, à relire avant d’enregistrer. Annulable.
 - [ ] Rien n’est téléchargé tant qu’on n’a pas choisi « Lire la photo » ; le budget de démarrage et le cache hors ligne de départ ne changent pas.
@@ -43,15 +43,17 @@ Comme le navigateur ne peut pas lire la page lui-même, il faut un **petit relai
 
 Le micro du clavier marche déjà, mais un bouton le rend visible et permet de dicter longtemps sans garder le doigt sur l’écran.
 
-- [ ] Un bouton « Dicter » à côté du champ « La recette, telle qu’on la raconte » : le texte dicté s’ajoute au fur et à mesure à la fin du champ, jamais à la place de ce qui est écrit ; « Arrêter » termine. L’écoute est visible et annoncée aux lecteurs d’écran.
-- [ ] Le bouton n’existe que si le navigateur sait reconnaître la voix en français (Safari sur iPhone et Mac, Chrome sur Android et ordinateur ; à vérifier dans Brave sur iPhone). Ailleurs, une astuce : « Utilisez le micro du clavier ».
-- [ ] Avant la première dictée, l’application dit que la voix passe par le service de reconnaissance du navigateur (Apple ou Google) ; Fournée elle-même n’envoie rien.
-- [ ] Micro refusé ou coupure : message, et le texte déjà dicté reste dans le champ.
+- [x] Un bouton « Dicter » à côté du champ « La recette, telle qu’on la raconte » : le texte dicté s’ajoute au fur et à mesure à la fin du champ, jamais à la place de ce qui est écrit ; « Arrêter » termine. L’écoute est visible et annoncée aux lecteurs d’écran.
+- [x] Le bouton n’existe que si le navigateur sait reconnaître la voix en français (Safari sur iPhone et Mac, Chrome sur Android et ordinateur ; à vérifier dans Brave sur iPhone). Ailleurs, une astuce : « Utilisez le micro du clavier ».
+- [x] Avant la première dictée, l’application dit que la voix passe par le service de reconnaissance du navigateur (Apple ou Google) ; Fournée elle-même n’envoie rien.
+- [x] Micro refusé ou coupure : message, et le texte déjà dicté reste dans le champ.
 
 ## Pour les trois parties
 
-- [ ] Parcours à 360 px, en clair et en sombre : pas de débordement, aucune violation axe.
-- [ ] Budget de démarrage inchangé : tout se charge avec l’éditeur ou le dialogue d’import.
+- [x] Parcours à 360 px, en clair et en sombre : pas de débordement, aucune violation axe.
+- [x] Budget de démarrage inchangé : tout se charge avec l’éditeur ou le dialogue d’import.
+
+Vérification : `tests/relais/relais.test.ts` (adresses, origines, JSON-LD, erreurs), `tests/donnees/relais.test.ts` (client du relais), `tests/domaine/dictee.test.ts`, `tests/e2e/importer-autrement.spec.ts` (dictée avec une reconnaissance simulée, aide photo sur ordinateur et sur iPhone, import par adresse avec un faux relais, page partagée, 360 px en clair et en sombre). Pas vérifié : le relais réel (pas encore déployé), « Analyser le texte » et la dictée sur un vrai iPhone.
 
 ## Hors périmètre
 

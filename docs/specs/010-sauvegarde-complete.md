@@ -1,6 +1,6 @@
 # 010 : sauvegarde complète, en cochant ce qu’on exporte
 
-- Statut : **validée** le 1er décembre 2026 par l’utilisateur (« ok valide les 2 specs, implemente »), après la demande du même jour : « propose aussi une sauvegarde complète en cochant ce que l’on souhaite exporter »
+- Statut : **livrée** le 1er décembre 2026 (commit 9342a18), après validation par l’utilisateur le même jour (« ok valide les 2 specs, implemente »), sur sa demande : « propose aussi une sauvegarde complète en cochant ce que l’on souhaite exporter »
 - Lot : 9 (voir `docs/PLAN.md`, section 10)
 - Décision liée : ADR 0004, format de la sauvegarde complète (accepté)
 
@@ -28,25 +28,27 @@ Ne sont jamais exportés : le thème (commun aux outils de gharel.github.io, pro
 
 **Exporter**
 
-- [ ] Dans Recettes, « Exporter » ouvre « Que voulez-vous exporter ? » : les sept cases du tableau, toutes cochées, chacune avec son compte. Une catégorie vide (aucun plat, aucune adresse) est affichée décochée et désactivée, avec « rien pour l’instant ».
-- [ ] Décocher « Recettes » décoche et désactive « Photos des recettes ».
-- [ ] « Télécharger » enregistre `fournee-sauvegarde-AAAA-MM-JJ.json`, qui ne contient que les catégories cochées. Rien de coché : « Télécharger » est désactivé.
-- [ ] Un export qui contient les recettes note la date de sauvegarde et fait disparaître le rappel (spec 009) ; un export sans les recettes ne change rien au rappel.
-- [ ] « Exporter maintenant » du rappel télécharge, sans dialogue, une sauvegarde de tout : un geste suffit toujours.
+- [x] Dans Recettes, « Exporter » ouvre « Que voulez-vous exporter ? » : les sept cases du tableau, toutes cochées, chacune avec son compte. Une catégorie vide (aucun plat, aucune adresse) est affichée décochée et désactivée, avec « rien pour l’instant ».
+- [x] Décocher « Recettes » décoche et désactive « Photos des recettes ».
+- [x] « Télécharger » enregistre `fournee-sauvegarde-AAAA-MM-JJ.json`, qui ne contient que les catégories cochées. Rien de coché : « Télécharger » est désactivé.
+- [x] Un export qui contient les recettes note la date de sauvegarde et fait disparaître le rappel (spec 009) ; un export sans les recettes ne change rien au rappel.
+- [x] « Exporter maintenant » du rappel télécharge, sans dialogue, une sauvegarde de tout : un geste suffit toujours.
 
 **Importer**
 
-- [ ] « Importer » accepte une sauvegarde complète : le dialogue dit de quand date le fichier et liste ce qu’il contient, avec les mêmes comptes et les mêmes cases.
-- [ ] Recettes, photos, historique, plats, ingrédients restants et adresses **s’ajoutent** : un élément déjà présent sur l’appareil (même identifiant) n’est jamais écrasé ; il est ignoré et compté dans le message final (« 3 recettes ajoutées, 21 déjà présentes »).
-- [ ] « Semaine en cours » et « Réglages » **remplacent** ceux de l’appareil, et le dialogue le dit en clair. Ces deux cases ne sont cochées d’office que si l’appareil n’a encore rien de son côté (semaine sans plat, réglages par défaut).
-- [ ] Tout s’écrit d’un coup ou rien ne s’écrit : un fichier illisible, d’une version plus récente (« Mettez Fournée à jour, puis réessayez ») ou dont une partie est invalide est refusé avec un message, sans rien modifier.
-- [ ] Un ancien export de recettes (`fournee-recettes`, version 1) et un fichier de recette partagée s’importent comme aujourd’hui.
+- [x] « Importer » accepte une sauvegarde complète : le dialogue dit de quand date le fichier et liste ce qu’il contient, avec les mêmes comptes et les mêmes cases.
+- [x] Recettes, photos, historique, plats, ingrédients restants et adresses **s’ajoutent** : un élément déjà présent sur l’appareil (même identifiant) n’est jamais écrasé ; il est ignoré et compté dans le message final (« 3 recettes ajoutées, 21 déjà présentes »).
+- [x] « Semaine en cours » et « Réglages » **remplacent** ceux de l’appareil, et le dialogue le dit en clair. Ces deux cases ne sont cochées d’office que si l’appareil n’a encore rien de son côté (semaine sans plat, réglages par défaut).
+- [x] Tout s’écrit d’un coup ou rien ne s’écrit : un fichier illisible, d’une version plus récente (« Mettez Fournée à jour, puis réessayez ») ou dont une partie est invalide est refusé avec un message, sans rien modifier.
+- [x] Un ancien export de recettes (`fournee-recettes`, version 1) et un fichier de recette partagée s’importent comme aujourd’hui.
 
 **Ensemble**
 
-- [ ] Tout exporter, puis importer sur un appareil vierge, redonne les mêmes données, table par table (test des données), sauf la notification du dîner, désactivée.
-- [ ] Les deux dialogues à 360 px : pas de débordement, aucune violation axe, en clair et en sombre ; cases d’au moins 44 px de haut, libellés cliquables.
-- [ ] Budget de démarrage inchangé : les dialogues se chargent à la demande, avec l’écran Recettes.
+- [x] Tout exporter, puis importer sur un appareil vierge, redonne les mêmes données, table par table (test des données), sauf la notification du dîner, désactivée.
+- [x] Les deux dialogues à 360 px : pas de débordement, aucune violation axe, en clair et en sombre ; cases d’au moins 44 px de haut, libellés cliquables.
+- [x] Budget de démarrage inchangé : les dialogues se chargent à la demande, avec l’écran Recettes.
+
+Vérification : `tests/domaine/parties-sauvegarde.test.ts`, `tests/domaine/validation.test.ts` (lecture des deux formats), `tests/donnees/echange.test.ts` (aller-retour complet, rien d’écrasé, remplacement de la semaine et des réglages), `tests/e2e/sauvegarde.spec.ts` (cases, téléchargement partiel, import sur un autre appareil, 360 px en clair et en sombre), `tests/e2e/recettes.spec.ts` (ancien format toujours importé). Pas d’essai sur iPhone.
 
 ## Hors périmètre
 
