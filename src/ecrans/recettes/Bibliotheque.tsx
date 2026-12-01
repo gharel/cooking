@@ -4,7 +4,7 @@ import { chargee, manquantes, persistant, rafraichir, recettes } from '../../app
 import { Icone } from '../../app/icones';
 import { RappelSauvegarde } from '../../app/RappelSauvegarde';
 import { ancreFiche } from '../../app/routage';
-import { FILTRES, filtrerRecettes, type Filtre } from '../../domaine/bibliotheque';
+import { FILTRES, filtrerRecettes, ingredientCorrespondant, type Filtre } from '../../domaine/bibliotheque';
 import { lireFichier as lireFichierImporte } from '../../domaine/validation';
 import { obtenirBase } from '../../donnees/base';
 import { importer } from '../../donnees/echange';
@@ -14,6 +14,7 @@ import { exportOuvert } from './DialogueExport';
 import { importOuvert } from './DialogueImport';
 import { ouvrirEditeur } from './etat-editeur';
 import { importWeb } from './ImportWeb';
+import { MenuActions } from './MenuActions';
 
 const CLE_AVERTISSEMENT = 'fournee:avertissement-stockage-vu';
 const avertissementDejaVu = () => {
@@ -80,11 +81,23 @@ export function Bibliotheque({ message }: { message?: string | undefined }) {
             structurées pour orchestrer la session
           </p>
         </div>
-        <div class="actions">
-          <button type="button" class="bouton bouton-secondaire" onClick={() => fichier.current?.click()}>
-            <Icone nom="importer" />
-            Importer
+        <div class="actions actions-principales">
+          <button type="button" class="bouton bouton-primaire" onClick={() => ouvrirEditeur(null)}>
+            <Icone nom="plus" />
+            Nouvelle recette
           </button>
+          <MenuActions
+            libelle="Importer"
+            icone="importer"
+            actions={[
+              {
+                libelle: 'Depuis une page web',
+                icone: 'livre',
+                faire: () => (importWeb.value = { texte: '', adresse: '' }),
+              },
+              { libelle: 'Depuis un fichier', icone: 'importer', faire: () => fichier.current?.click() },
+            ]}
+          />
           <input
             ref={fichier}
             type="file"
@@ -97,18 +110,6 @@ export function Bibliotheque({ message }: { message?: string | undefined }) {
           <button type="button" class="bouton bouton-secondaire" onClick={() => (exportOuvert.value = true)}>
             <Icone nom="exporter" />
             Exporter
-          </button>
-          <button
-            type="button"
-            class="bouton bouton-secondaire"
-            onClick={() => (importWeb.value = { texte: '', adresse: '' })}
-          >
-            <Icone nom="livre" />
-            Depuis une page web
-          </button>
-          <button type="button" class="bouton bouton-primaire" onClick={() => ouvrirEditeur(null)}>
-            <Icone nom="plus" />
-            Nouvelle recette
           </button>
         </div>
       </div>
@@ -158,8 +159,8 @@ export function Bibliotheque({ message }: { message?: string | undefined }) {
             type="search"
             value={texte}
             onInput={(e) => setTexte(e.currentTarget.value)}
-            placeholder="Rechercher une recette"
-            aria-label="Rechercher une recette"
+            placeholder="Recette ou ingrédient"
+            aria-label="Rechercher une recette ou un ingrédient"
           />
         </label>
         <div class="puces-filtre" role="group" aria-label="Filtres">
@@ -182,23 +183,27 @@ export function Bibliotheque({ message }: { message?: string | undefined }) {
       </p>
       {liste.length > 0 ? (
         <ul class="cartes-recettes">
-          {liste.map((r) => (
-            <li key={r.id}>
-              <a class={`carte-recette teinte-${teinte(r.id)}`} href={ancreFiche(r.id)}>
-                <span class="carte-recette-visuel">
-                  <svg class="icone" aria-hidden="true">
-                    <use href={`#i-${r.origine.type === 'famille' ? 'coeur' : 'bol'}`} />
-                  </svg>
-                </span>
-                <span class="carte-recette-corps">
-                  <span class="carte-recette-titre">{r.nom}</span>
-                  {r.sousTitre && <span class="carte-recette-sous-titre">{r.sousTitre}</span>}
-                  <span class="meta-recette">{resume(r)}</span>
-                  <Etiquettes recette={r} />
-                </span>
-              </a>
-            </li>
-          ))}
+          {liste.map((r) => {
+            const avec = ingredientCorrespondant(r, texte);
+            return (
+              <li key={r.id}>
+                <a class={`carte-recette teinte-${teinte(r.id)}`} href={ancreFiche(r.id)}>
+                  <span class="carte-recette-visuel">
+                    <svg class="icone" aria-hidden="true">
+                      <use href={`#i-${r.origine.type === 'famille' ? 'coeur' : 'bol'}`} />
+                    </svg>
+                  </span>
+                  <span class="carte-recette-corps">
+                    <span class="carte-recette-titre">{r.nom}</span>
+                    {r.sousTitre && <span class="carte-recette-sous-titre">{r.sousTitre}</span>}
+                    <span class="meta-recette">{resume(r)}</span>
+                    {avec && <span class="meta-recette avec-ingredient">Avec {avec}</span>}
+                    <Etiquettes recette={r} />
+                  </span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         chargee.value && <p class="vide">Aucune recette ne correspond à cette recherche.</p>

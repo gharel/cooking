@@ -43,6 +43,15 @@ export interface Bilan {
   portions: number;
 }
 
+/** Article ajouté à la main à la liste de courses (pain, lessive…), hors recettes. */
+export interface ArticleLibre {
+  id: string;
+  texte: string;
+}
+
+/** Clé de coche d’un article libre (les lignes des recettes sont cochées par clé d’ingrédient). */
+export const cleLibre = (id: string): string => `libre:${id}`;
+
 export interface Fournee {
   id: string;
   statut: 'preparation' | 'session' | 'terminee';
@@ -50,8 +59,10 @@ export interface Fournee {
   heure: string;
   plats: PlatDeFournee[];
   repas: Repas[];
-  /** Lignes de courses cochées (clés d’ingrédients). */
+  /** Lignes de courses cochées (clés d’ingrédients, ou `cleLibre` pour un article libre). */
   coches: string[];
+  /** Articles ajoutés à la main ; absent = aucun (sans migration). */
+  libres?: ArticleLibre[];
   /** Étapes « la veille » faites. */
   veilleFaite: string[];
   session: EtatSession | null;

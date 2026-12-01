@@ -67,3 +67,15 @@ export function ascenseursParasites(page: Page): Promise<string[]> {
     return trouves;
   });
 }
+
+/** Bibliothèque : menu « Importer », puis « Depuis une page web ». */
+export async function ouvrirImportWeb(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Importer', exact: true }).click();
+  await page.getByRole('button', { name: 'Depuis une page web' }).click();
+}
+
+/** Fiche : une action du menu « Plus d’actions » (Partager, Imprimer, Dupliquer, Supprimer). */
+export async function actionFiche(page: Page, nom: string): Promise<void> {
+  await page.getByRole('button', { name: 'Plus d’actions' }).click();
+  await page.getByRole('button', { name: nom, exact: true }).click();
+}

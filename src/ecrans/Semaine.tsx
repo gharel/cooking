@@ -1,3 +1,4 @@
+import { useState } from 'preact/hooks';
 import { recettes } from '../app/bibliotheque-etat';
 import { fournee, modifierFournee, modifierReglages, reglages } from '../app/fournee-etat';
 import { Icone, type NomIcone } from '../app/icones';
@@ -51,7 +52,9 @@ const NOMS_MOMENTS: Readonly<Record<Moment, string>> = { midi: 'Midis', soir: 'S
 function ALaMaison({ f }: { f: Fournee }) {
   return (
     <fieldset class="a-la-maison">
-      <legend>À la maison cette semaine</legend>
+      <legend>
+        À la maison<span class="visuellement-cache"> cette semaine</span>
+      </legend>
       {MOMENTS.map((m) => (
         <label key={m} class="case">
           <input
@@ -103,6 +106,7 @@ function ListeAlertes({ liste }: { liste: Alerte[] }) {
 }
 
 export function Semaine() {
+  const [changerDate, setChangerDate] = useState(false);
   const f = fournee.value;
   const { personnes, placard } = reglages.value;
   if (!f)
@@ -129,7 +133,8 @@ export function Semaine() {
     aujourdhui(),
   );
   const duSoir = platsDuSoir(f, recettes.value, personnes);
-  const articles = listeDeCourses([...plats, ...duSoir], recettes.value, placard).total;
+  const articles =
+    listeDeCourses([...plats, ...duSoir], recettes.value, placard).total + (f.libres?.length ?? 0);
   const enPlats = new Set(plats.map((p) => p.recetteId));
   const recettesDuSoir = recettes.value.filter((r) => r.soir && !enPlats.has(r.id));
 
@@ -145,30 +150,35 @@ export function Semaine() {
             {pluriel(portionsTotales(f), 'portion')}
           </p>
         </div>
-        <div class="foyer">
-          <span>Foyer</span>
-          <Compteur
-            valeur={personnes}
-            max={12}
-            libelle="Personnes au foyer"
-            changer={(v) => void modifierReglages((r) => ({ ...r, personnes: v }))}
-          />
-        </div>
       </div>
 
       <CeSoir />
       <RappelSauvegarde />
 
       <div class="carte carte-session">
-        <div>
+        <div class="carte-session-texte">
           <p class="etiquette">
             <Icone nom="flamme" />
             Session {f.statut === 'session' ? 'en cours' : 'prévue'}
           </p>
-          <h2>
-            {dateLongue(f.sessionLe)} à {heureLisible(f.heure)}
-          </h2>
-          <div class="champs-session">
+          <div class="session-quand">
+            <h2>
+              {dateLongue(f.sessionLe)} à {heureLisible(f.heure)}
+            </h2>
+            {f.statut !== 'session' && (
+              <button
+                type="button"
+                class="bouton bouton-texte bouton-petit"
+                aria-expanded={changerDate ? 'true' : 'false'}
+                aria-controls="champs-session"
+                onClick={() => setChangerDate(!changerDate)}
+              >
+                <Icone nom="crayon" />
+                Changer la date
+              </button>
+            )}
+          </div>
+          <div class="champs-session" id="champs-session" hidden={!changerDate || f.statut === 'session'}>
             <label class="champ champ-court">
               <span>Jour</span>
               <input
@@ -209,10 +219,6 @@ export function Semaine() {
             <Icone nom="partage" />
             Partager la fournée
           </button>
-          <a class="bouton bouton-secondaire" href="#courses">
-            <Icone nom="courses" />
-            Voir les courses
-          </a>
         </div>
       </div>
 
@@ -228,9 +234,11 @@ export function Semaine() {
           <span class="stat-valeur">{portionsTotales(f)}</span>
           <span class="stat-nom">portions à cuisiner</span>
         </li>
-        <li class="stat">
-          <span class="stat-valeur">{articles}</span>
-          <span class="stat-nom">articles à acheter</span>
+        <li class="stat stat-lien">
+          <a href="#courses">
+            <span class="stat-valeur">{articles}</span>
+            <span class="stat-nom">articles à acheter</span>
+          </a>
         </li>
       </ul>
 
@@ -327,7 +335,18 @@ export function Semaine() {
               Répartir automatiquement
             </button>
           </div>
-          <ALaMaison f={f} />
+          <div class="reglages-repas">
+            <div class="foyer">
+              <span>Foyer</span>
+              <Compteur
+                valeur={personnes}
+                max={12}
+                libelle="Personnes au foyer"
+                changer={(v) => void modifierReglages((r) => ({ ...r, personnes: v }))}
+              />
+            </div>
+            <ALaMaison f={f} />
+          </div>
           <ol class="jours">
             {jours.map((jour) => (
               <li key={jour} class="jour">

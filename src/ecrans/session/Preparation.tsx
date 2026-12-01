@@ -316,8 +316,12 @@ export function Preparation({ f }: { f: Fournee }) {
           participants={r.participants}
         />
       )}
-      <section class="carte" aria-labelledby="titre-deroule">
-        <h2 id="titre-deroule">Toutes les étapes, dans l’ordre</h2>
+      {/* Une cinquantaine de lignes : repliées par défaut, la frise donne déjà la vue d’ensemble. */}
+      <details class="carte toutes-etapes">
+        <summary>
+          <h2 id="titre-deroule">Toutes les étapes, dans l’ordre</h2>
+          <span class="compte">{planning.placements.length}</span>
+        </summary>
         <Deroule
           placements={planning.placements}
           taches={planning.taches}
@@ -325,7 +329,7 @@ export function Preparation({ f }: { f: Fournee }) {
           faites={new Set()}
           participants={r.participants}
         />
-      </section>
+      </details>
     </>
   );
 }

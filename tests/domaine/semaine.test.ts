@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { listeDeCourses, texteDesCourses, PLACARD_PAR_DEFAUT } from '../../src/domaine/courses';
+import {
+  decouperArticles,
+  listeDeCourses,
+  texteDesCourses,
+  PLACARD_PAR_DEFAUT,
+} from '../../src/domaine/courses';
 import { ajouterJours, ajouterMois, dateLongue, ecartJours, prochainDimanche } from '../../src/domaine/dates';
 import {
   ajouterPlat,
@@ -218,5 +223,27 @@ describe('courses', () => {
     expect(texte).toMatch(/^Courses Fournée/);
     expect(texte).toMatch(/- 1 oignon/);
     expect(texte).not.toMatch(/lentilles corail/);
+  });
+
+  it('ajoute les articles libres non cochés en tête du texte à partager', () => {
+    const liste = listeDeCourses([{ recetteId: 'depart-dahl', portions: 4 }], recettes, PLACARD_PAR_DEFAUT);
+    const libres = [
+      { id: 'a1', texte: 'Pain' },
+      { id: 'a2', texte: 'Lessive' },
+    ];
+    const texte = texteDesCourses(liste, ['libre:a2'], libres);
+    expect(texte).toMatch(/^Courses Fournée\n\nAutres articles\n- Pain\n\nFruits/);
+    expect(texte).not.toMatch(/Lessive/);
+    expect(texteDesCourses(liste, ['libre:a1', 'libre:a2'], libres)).not.toMatch(/Autres articles/);
+  });
+
+  it('découpe les articles tapés à la main sans casser « 1,5 kg »', () => {
+    expect(decouperArticles('pain, lessive ; 1,5 kg de farine\nfruits du goûter.')).toEqual([
+      'pain',
+      'lessive',
+      '1,5 kg de farine',
+      'fruits du goûter',
+    ]);
+    expect(decouperArticles('  ,  ;  ')).toEqual([]);
   });
 });

@@ -81,9 +81,21 @@
   justify-content: space-between;
   gap: 16px;
 }
+.carte-session-texte {
+  min-width: 0;
+}
 .carte-session h2 {
-  margin-bottom: 10px;
   font-size: 1.35rem;
+}
+/* Date de la session en une ligne ; les champs n’apparaissent qu’à la demande (« Changer la date »). */
+.session-quand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.session-quand .bouton {
+  margin-left: -8px;
 }
 .etiquette {
   display: inline-flex;
@@ -103,14 +115,16 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+  margin-top: 10px;
 }
 .champs-session .champ {
   flex: 0 1 170px;
 }
 
+/* Trois chiffres sur une même ligne, même sur téléphone (le troisième ne reste plus seul). */
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin: 16px 0;
 }
@@ -137,6 +151,44 @@
 .stat-nom {
   color: var(--texte-doux);
   font-size: 0.85rem;
+}
+.stat-lien {
+  padding: 0;
+}
+.stat-lien a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  padding: 14px 16px;
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+.stat-lien:hover {
+  border-color: var(--primaire);
+}
+.stat-lien .stat-nom {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .stats {
+    gap: 8px;
+  }
+  .stat,
+  .stat-lien a {
+    padding: 10px 12px;
+  }
+  .stat-lien {
+    padding: 0;
+  }
+  .stat-valeur {
+    font-size: 1.35rem;
+  }
+  .stat-nom {
+    font-size: 0.8rem;
+  }
 }
 
 .grille-semaine {
@@ -258,24 +310,41 @@
 
 .jours {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 .jour {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) minmax(0, 1fr);
   gap: 6px;
-  padding: 10px;
+  padding: 6px;
   border-radius: var(--rayon-m);
   background: var(--surface-2);
 }
 .jour h3 {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   color: var(--texte-doux);
   font-size: 0.78rem;
+  line-height: 1.2;
   text-transform: none;
+}
+@media (min-width: 1100px) {
+  .jours {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .jour {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+  }
+  .jour h3 {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+  }
 }
 .jour h3 span {
   color: var(--texte);
@@ -302,22 +371,27 @@
   border: 1.5px solid var(--bordure);
   background: transparent;
 }
+.reglages-repas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  margin: -6px 0 10px;
+}
 .a-la-maison {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 16px;
-  margin: -6px 0 10px;
+  margin: 0;
   padding: 0;
   border: 0;
 }
 .a-la-maison legend {
   float: left;
   margin-right: 0;
-  color: var(--texte-doux);
-  font-size: 0.86rem;
   font-weight: 600;
-  line-height: 36px;
+  line-height: 44px;
 }
 .moment {
   color: var(--texte-doux);
@@ -525,9 +599,21 @@
 .choix-recette:hover {
   border-color: var(--primaire);
 }
-.choix-recette span {
+.choix-recette > span:not(.choix-etiquettes) {
   color: var(--texte-doux);
   font-size: 0.84rem;
+}
+.choix-etiquettes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.choix-etiquettes:empty {
+  display: none;
+}
+.filtres-choix {
+  margin: 10px 0 12px;
 }
 
 /* Repas : le nom complet reste lisible (il passe à la ligne) ; le sélecteur natif couvre toute la case. */
@@ -690,4 +776,25 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* Courses : articles ajoutés à la main. */
+.ajout-article {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.ajout-article .champ {
+  flex: 1 1 auto;
+}
+.ajout-article .bouton {
+  flex: none;
+  min-height: 44px;
+}
+.articles .bouton-icone {
+  flex: none;
+}
+.pastille-fournee {
+  background: var(--primaire-doux);
+  color: var(--primaire-texte);
 }

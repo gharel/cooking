@@ -95,11 +95,24 @@ export async function figer(nouvelles: Placement[]): Promise<void> {
   );
 }
 
-/** Applique une action de session (terminer, passer, prolonger) à l’instant présent. */
-export async function agir(action: (s: EtatSession, m: number) => EtatSession): Promise<void> {
+/**
+ * Applique une action de session (terminer, passer, prolonger) à l’instant présent. Rend l’état d’avant,
+ * pour pouvoir l’annuler (`revenirA`).
+ */
+export async function agir(action: (s: EtatSession, m: number) => EtatSession): Promise<EtatSession | null> {
+  const avant = fournee.value?.session ?? null;
   await modifierFournee((f) =>
     f.session ? { ...f, session: action(f.session, minutesEcoulees(f.session, Date.now())) } : f,
   );
+  return avant;
+}
+
+/**
+ * « Annuler » après une étape terminée par erreur : la session revient à l’état d’avant (les étapes qui
+ * avaient démarré entre-temps repartiront de maintenant). Sans effet si la session a changé depuis.
+ */
+export async function revenirA(avant: EtatSession): Promise<void> {
+  await modifierFournee((f) => (f.session && f.session.debut === avant.debut ? { ...f, session: avant } : f));
 }
 
 /** Fin de session : bilan, plats rangés au frigo ou au congélateur, nouvelle fournée prête. */

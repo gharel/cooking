@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { correspond, filtrerRecettes } from '../../src/domaine/bibliotheque';
+import { correspond, filtrerRecettes, ingredientCorrespondant } from '../../src/domaine/bibliotheque';
 import { dureeTotale } from '../../src/domaine/durees';
 import { verifierRecette } from '../../src/domaine/validation';
 import { recettesDeDepart } from '../../src/donnees/recettes-de-depart';
@@ -60,10 +60,25 @@ describe('recettes de départ', () => {
       'Gratin d’aubergines à la feta',
       'Gratin dauphinois',
     ]);
+    // Le nom d’abord, puis les recettes trouvées par un ingrédient (« bouillon de légumes »).
     expect(filtrerRecettes(recettes, 'legumes', []).map((r) => r.nom)).toEqual([
       'Soupe aux légumes',
       'Tian de légumes corse',
+      'Dahl de lentilles',
+      'One pot pasta',
     ]);
+  });
+
+  it('se retrouvent par un ingrédient, qui est alors cité', () => {
+    const avecPoireau = filtrerRecettes(recettes, 'poireau', []);
+    expect(avecPoireau.length).toBeGreaterThan(0);
+    for (const r of avecPoireau) expect(ingredientCorrespondant(r, 'poireau')).toMatch(/poireau/i);
+    const dahl = recettes.find((r) => r.id === 'depart-dahl');
+    if (!dahl) throw new Error('dahl absent');
+    expect(ingredientCorrespondant(dahl, 'bouillon')).toBe('50 cl de bouillon de légumes');
+    // Le nom correspond : rien à citer ; une seule lettre : pas de recherche dans les ingrédients.
+    expect(ingredientCorrespondant(dahl, 'dahl')).toBeNull();
+    expect(ingredientCorrespondant(dahl, 'b')).toBeNull();
   });
 
   it('marquent le dessalage de la morue « à anticiper la veille »', () => {

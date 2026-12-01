@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { TAILLES, debordement, violationsAxe } from './outils';
+import { TAILLES, actionFiche, debordement, violationsAxe } from './outils';
 
 const HACHIS =
   'Cuire 1 kg de pommes de terre 25 min dans l’eau salée. Pendant ce temps, faire revenir 2 oignons puis 500 g de bœuf haché. Écraser les pommes de terre avec 20 cl de lait, 50 g de beurre et une pointe de muscade. Monter dans le plat, mettre le fromage et gratiner 20 min à 200 °C.';
@@ -33,8 +33,14 @@ test('la bibliothèque contient les 24 recettes de départ, se fouille et se fil
   const recherche = page.getByRole('searchbox', { name: 'Rechercher une recette' });
   await recherche.fill('gratin');
   await expect(cartes(page)).toHaveCount(2);
+  // Le nom d’abord, puis les recettes trouvées par un ingrédient, qui est cité.
   await recherche.fill('legumes');
-  await expect(cartes(page)).toHaveText([/Soupe aux légumes/, /Tian de légumes corse/]);
+  await expect(cartes(page)).toHaveText([
+    /Soupe aux légumes/,
+    /Tian de légumes corse/,
+    /Dahl de lentilles.*Avec 50\scl de bouillon de légumes/,
+    /One pot pasta.*Avec/,
+  ]);
   await recherche.fill('');
   const filtres = page.getByRole('group', { name: 'Filtres' });
   await filtres.getByRole('button', { name: 'Végétarien' }).click();
@@ -111,11 +117,11 @@ test('modifier, abandonner, dupliquer, supprimer puis annuler', async ({ page })
   await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
   await expect(page.locator('main h1')).toHaveText('Dahl de la maison');
 
-  await page.getByRole('button', { name: 'Dupliquer' }).click();
+  await actionFiche(page, 'Dupliquer');
   await expect(page.locator('main h1')).toHaveText('Dahl de la maison (copie)');
   const adresseCopie = page.url();
 
-  await page.getByRole('button', { name: 'Supprimer' }).click();
+  await actionFiche(page, 'Supprimer');
   await expect(page).toHaveURL(/#recettes$/);
   await expect(cartes(page)).toHaveCount(24);
   await page.getByRole('button', { name: 'Annuler' }).click();
@@ -126,7 +132,7 @@ test('modifier, abandonner, dupliquer, supprimer puis annuler', async ({ page })
 test('une recette de départ supprimée se réinstalle à la demande', async ({ page }) => {
   accepterConfirmations(page);
   await page.goto('./#recettes/depart-ratatouille');
-  await page.getByRole('button', { name: 'Supprimer' }).click();
+  await actionFiche(page, 'Supprimer');
   await expect(page).toHaveURL(/#recettes$/);
   await expect(cartes(page)).toHaveCount(23);
   await page.reload();
@@ -273,3 +279,25 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('fiche : les portions recalculent les ingrédients, le menu « Plus d’actions » se referme', async ({
+  page,
+}) => {
+  await page.goto('./#recettes/depart-dahl');
+  const ingredients = page.locator('.ingredients');
+  await expect(ingredients).toContainText('250 g de lentilles corail');
+  const portions = page.getByRole('group', { name: 'Portions affichées' });
+  for (let i = 0; i < 4; i++) await portions.getByRole('button', { name: /une de plus/ }).click();
+  await expect(portions.locator('output')).toHaveText('8');
+  await expect(ingredients).toContainText('500 g de lentilles corail');
+  await expect(page.locator('.carte', { has: ingredients })).toContainText(/recette écrite pour 4/);
+
+  const plus = page.getByRole('button', { name: 'Plus d’actions' });
+  await plus.click();
+  await expect(plus).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('button', { name: 'Dupliquer', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(plus).toHaveAttribute('aria-expanded', 'false');
+  await expect(plus).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Dupliquer', exact: true })).toBeHidden();
+});

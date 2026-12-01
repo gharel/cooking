@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { TAILLES, debordement, violationsAxe } from './outils';
+import { TAILLES, actionFiche, debordement, ouvrirImportWeb, violationsAxe } from './outils';
 
 const PAGE = `<html><head><script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"Recipe","name":"Tarte aux poireaux","recipeYield":"6",
@@ -19,7 +19,7 @@ async function sansPartageSysteme(page: Page): Promise<void> {
 
 test('importer une recette depuis le code d’une page web', async ({ page }) => {
   await page.goto('./#recettes');
-  await page.getByRole('button', { name: 'Depuis une page web' }).click();
+  await ouvrirImportWeb(page);
   await page.getByLabel('Code de la page ou texte de la recette').fill(PAGE);
   await page.getByRole('button', { name: 'Lire la recette' }).click();
   const editeur = page.getByRole('dialog');
@@ -56,7 +56,7 @@ test('partager une recette produit un fichier qui s’importe ailleurs, sous-rec
   await sansPartageSysteme(page);
   await page.goto('./#recettes/depart-lasagne');
   const telechargement = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Partager' }).click();
+  await actionFiche(page, 'Partager');
   const fichier = await (await telechargement).path();
   const contenu = JSON.parse(readFileSync(fichier, 'utf8'));
   expect(contenu.recettes.map((r: { id: string }) => r.id).sort()).toEqual([
@@ -68,7 +68,7 @@ test('partager une recette produit un fichier qui s’importe ailleurs, sous-rec
   ailleurs.on('dialog', (d) => void d.accept());
   for (const id of ['depart-lasagne', 'depart-bolognaise']) {
     await ailleurs.goto(`./#recettes/${id}`);
-    await ailleurs.getByRole('button', { name: 'Supprimer' }).click();
+    await actionFiche(ailleurs, 'Supprimer');
     await expect(ailleurs).toHaveURL(/#recettes$/);
   }
   await expect(ailleurs.locator('.carte-recette')).toHaveCount(22);
@@ -122,7 +122,7 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await debordement(page), 'fiche').toBe(0);
       expect(await violationsAxe(page), 'fiche').toEqual([]);
       await page.goto('./#recettes');
-      await page.getByRole('button', { name: 'Depuis une page web' }).click();
+      await ouvrirImportWeb(page);
       await expect(page.getByRole('dialog')).toBeVisible();
       expect(await violationsAxe(page), 'import').toEqual([]);
     });

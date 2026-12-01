@@ -210,6 +210,7 @@ function verifierChamps(v: unknown, chemin: string, champs: [string, Test][], er
   for (const [nom, test] of champs) if (!test(v[nom])) erreurs.push(`${chemin}.${nom} : valeur invalide`);
 }
 
+const estArticleLibre: Test = (x) => estObjet(x) && estIdentifiant(x.id) && estChaine(x.texte);
 const estPlatDeFournee: Test = (x) => estObjet(x) && estChaine(x.recetteId) && estNombre(x.portions);
 const estRepas: Test = (x) =>
   estObjet(x) &&
@@ -238,6 +239,7 @@ const CHAMPS_FOURNEE: [string, Test][] = [
   ['plats', estListeDe(estPlatDeFournee)],
   ['repas', estListeDe(estRepas)],
   ['coches', estListeDeChaines],
+  ['libres', (x) => x === undefined || estListeDe(estArticleLibre)(x)],
   ['veilleFaite', estListeDeChaines],
   ['session', ouNull(estEtatSession)],
   ['bilan', ouNull(estBilan)],

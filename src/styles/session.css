@@ -56,6 +56,13 @@
   --col: 120px;
   min-width: 760px;
 }
+/* Sur téléphone, la frise s’allonge avec la session (8 px par minute) : les étapes courtes restent lisibles. */
+@media (max-width: 640px) {
+  .frise {
+    --col: 96px;
+    min-width: max(760px, calc(var(--minutes, 0) * 8px + var(--col)));
+  }
+}
 .frise-axe,
 .frise-ligne {
   display: grid;
@@ -220,9 +227,10 @@
   gap: 16px;
   grid-area: maintenant;
 }
+/* Couleur de la recette en liseré à gauche seulement : un cadre rouge tout autour ressemblait à une alerte. */
 .maintenant {
-  border: 2px solid var(--t, var(--primaire));
-  background: linear-gradient(160deg, var(--td, var(--primaire-doux)), var(--surface) 65%);
+  border-left: 6px solid var(--t, var(--primaire));
+  background: linear-gradient(160deg, var(--td, var(--primaire-doux)), var(--surface) 55%);
 }
 .maintenant h2 {
   margin: 4px 0 10px;
@@ -383,4 +391,37 @@
 }
 .repartition .suite {
   grid-template-columns: 1fr;
+}
+
+/* Toutes les étapes : repliées par défaut. */
+.toutes-etapes summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+.toutes-etapes summary::-webkit-details-marker {
+  display: none;
+}
+.toutes-etapes summary::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+  border: solid var(--texte-doux);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+.toutes-etapes[open] summary::before {
+  transform: rotate(45deg);
+}
+.toutes-etapes summary h2 {
+  margin: 0;
+}
+.toutes-etapes[open] summary {
+  margin-bottom: 10px;
 }

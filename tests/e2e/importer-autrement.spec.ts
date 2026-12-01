@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { debordement, violationsAxe } from './outils';
+import { debordement, ouvrirImportWeb, violationsAxe } from './outils';
 
 /** Reconnaissance vocale simulée : chaque démarrage dicte « faire revenir les oignons », puis s’arrête sur stop(). */
 const FAUSSE_RECONNAISSANCE = `
@@ -125,7 +125,7 @@ async function servirSite(page: Page): Promise<void> {
 /** Ouvre « Installer le favori » depuis l’import web et renvoie le code du favori. */
 async function installerFavori(page: Page): Promise<string> {
   await page.goto('./#recettes');
-  await page.getByRole('button', { name: 'Depuis une page web' }).click();
+  await ouvrirImportWeb(page);
   await page
     .getByRole('dialog', { name: 'Depuis une page web' })
     .getByRole('button', { name: 'Installer le favori' })
@@ -184,7 +184,7 @@ test('favori « Vers Fournée » : son code se copie, et sur iPhone la marche à
     })
   ).newPage();
   await iphone.goto('./#recettes');
-  await iphone.getByRole('button', { name: 'Depuis une page web' }).click();
+  await ouvrirImportWeb(iphone);
   await iphone.getByRole('button', { name: 'Installer le favori' }).click();
   const favori = iphone.getByRole('dialog', { name: 'Le favori « Vers Fournée »' });
   await expect(favori).toContainText('Ajouter un signet');
@@ -197,7 +197,7 @@ for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: theme });
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('./#recettes');
-    await page.getByRole('button', { name: 'Depuis une page web' }).click();
+    await ouvrirImportWeb(page);
     await expect(page.getByRole('dialog', { name: 'Depuis une page web' })).toBeVisible();
     expect(await debordement(page)).toBe(0);
     expect(await violationsAxe(page)).toEqual([]);

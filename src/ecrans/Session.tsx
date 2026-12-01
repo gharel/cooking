@@ -9,7 +9,9 @@ import { Preparation } from './session/Preparation';
 function Bilan({ f }: { f: Fournee }) {
   const b = f.bilan;
   if (!b) return null;
-  const gain = b.dureeSequentielle - b.dureeReelle;
+  // Session close bien avant la fin prévue (oubli, ou tout noté à la fin) : la durée réelle ne dit rien.
+  const enAvance = b.dureeReelle < b.dureePrevue / 4;
+  const gain = b.dureeSequentielle - (enAvance ? b.dureePrevue : b.dureeReelle);
   return (
     <section class="carte bilan" aria-labelledby="titre-bilan">
       <p class="etiquette">
@@ -17,7 +19,9 @@ function Bilan({ f }: { f: Fournee }) {
         Dernière session
       </p>
       <h2 id="titre-bilan">
-        Terminée en {formaterDuree(b.dureeReelle)} (prévue {formaterDuree(b.dureePrevue)})
+        {enAvance
+          ? `Terminée plus tôt que prévu (prévue ${formaterDuree(b.dureePrevue)})`
+          : `Terminée en ${formaterDuree(b.dureeReelle)} (prévue ${formaterDuree(b.dureePrevue)})`}
       </h2>
       <p class="aide">
         {b.plats} plats, {b.portions} portions.{' '}

@@ -56,15 +56,22 @@
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 12px;
 }
+/* Liseré en haut seulement pour ce qui presse : à manger bientôt (orange), aujourd’hui ou dépassé (rouge). */
 .plat {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 14px 16px;
   border: 1px solid var(--bordure);
-  border-top: 5px solid var(--primaire);
   border-radius: var(--rayon);
   background: var(--surface);
+}
+.plat-bientot {
+  border-top: 4px solid var(--bientot);
+}
+.plat-aujourdhui,
+.plat-depasse {
+  border-top: 4px solid var(--alerte);
 }
 .plat-entete {
   display: flex;
@@ -120,9 +127,15 @@
 .plat-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   margin-top: auto;
   padding-top: 4px;
+}
+.plat-actions .bouton-retirer {
+  width: 36px;
+  min-height: 36px;
+  margin-left: auto;
 }
 .rappels ul {
   display: flex;

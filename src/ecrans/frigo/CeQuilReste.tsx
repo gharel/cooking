@@ -165,7 +165,7 @@ export function CeQuilReste() {
             id="champ-reste"
             type="text"
             autocomplete="off"
-            placeholder="½ courgette, 3 œufs, un reste de riz…"
+            placeholder="½ courgette, 3 œufs…"
             value={texte}
             onInput={(e) => setTexte(e.currentTarget.value)}
           />

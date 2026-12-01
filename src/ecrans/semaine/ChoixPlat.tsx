@@ -5,9 +5,9 @@ import { recettes } from '../../app/bibliotheque-etat';
 import { Dialogue } from '../../app/Dialogue';
 import { fournee, modifierFournee } from '../../app/fournee-etat';
 import { Icone } from '../../app/icones';
-import { filtrerRecettes } from '../../domaine/bibliotheque';
+import { FILTRES, filtrerRecettes, ingredientCorrespondant, type Filtre } from '../../domaine/bibliotheque';
 import { ajouterPlat } from '../../domaine/fournee';
-import { resume } from '../recettes/commun';
+import { Etiquettes, resume } from '../recettes/commun';
 
 /** Choix d’un plat pour la fournée : la recette (si elle n’est pas déjà connue), puis les portions. */
 export const choixPlat = signal<{ recetteId: string | null; retour: HTMLElement | null } | null>(null);
@@ -67,10 +67,13 @@ function Contenu({ recetteInitiale }: { recetteInitiale: string | null }) {
   const deja = fournee.value?.plats.find((p) => p.recetteId === recetteId);
   const [portions, setPortions] = useState(deja?.portions ?? PORTIONS_PAR_DEFAUT);
   const [texte, setTexte] = useState('');
+  const [filtres, setFiltres] = useState<Filtre[]>([]);
   const recette = recettes.value.find((r) => r.id === recetteId);
 
   if (!recette) {
-    const liste = filtrerRecettes(recettes.value, texte, []);
+    const liste = filtrerRecettes(recettes.value, texte, filtres);
+    const dansLaFournee = new Map((fournee.value?.plats ?? []).map((p) => [p.recetteId, p.portions]));
+    const basculer = (f: Filtre) => setFiltres((l) => (l.includes(f) ? l.filter((x) => x !== f) : [...l, f]));
     return (
       <Dialogue id="titre-choix-plat" surtitre="Fournée" titre="Ajouter un plat" onFermer={fermer}>
         <label class="recherche">
@@ -79,28 +82,56 @@ function Contenu({ recetteInitiale }: { recetteInitiale: string | null }) {
             type="search"
             value={texte}
             onInput={(e) => setTexte(e.currentTarget.value)}
-            placeholder="Rechercher une recette"
-            aria-label="Rechercher une recette"
+            placeholder="Recette ou ingrédient"
+            aria-label="Rechercher une recette ou un ingrédient"
           />
         </label>
-        <ul class="liste-choix">
-          {liste.map((r) => (
-            <li key={r.id}>
-              <button
-                type="button"
-                class="choix-recette"
-                onClick={() => {
-                  setRecetteId(r.id);
-                  setPortions(
-                    fournee.value?.plats.find((p) => p.recetteId === r.id)?.portions ?? PORTIONS_PAR_DEFAUT,
-                  );
-                }}
-              >
-                <strong>{r.nom}</strong>
-                <span>{resume(r)}</span>
-              </button>
-            </li>
+        <div class="puces-filtre filtres-choix" role="group" aria-label="Filtres">
+          {FILTRES.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              class="puce-filtre"
+              aria-pressed={filtres.includes(f.id) ? 'true' : 'false'}
+              onClick={() => basculer(f.id)}
+            >
+              {f.nom}
+            </button>
           ))}
+        </div>
+        <p class="visuellement-cache" aria-live="polite">
+          {liste.length} recette{liste.length > 1 ? 's' : ''}
+        </p>
+        {liste.length === 0 && <p class="vide">Aucune recette ne correspond.</p>}
+        <ul class="liste-choix">
+          {liste.map((r) => {
+            const portionsDeja = dansLaFournee.get(r.id);
+            const avec = ingredientCorrespondant(r, texte);
+            return (
+              <li key={r.id}>
+                <button
+                  type="button"
+                  class="choix-recette"
+                  onClick={() => {
+                    setRecetteId(r.id);
+                    setPortions(
+                      fournee.value?.plats.find((p) => p.recetteId === r.id)?.portions ?? PORTIONS_PAR_DEFAUT,
+                    );
+                  }}
+                >
+                  <strong>{r.nom}</strong>
+                  <span>{resume(r)}</span>
+                  {avec && <span class="avec-ingredient">Avec {avec}</span>}
+                  <span class="choix-etiquettes">
+                    {portionsDeja !== undefined && (
+                      <span class="pastille pastille-fournee">Dans la fournée · {portionsDeja} portions</span>
+                    )}
+                    <Etiquettes recette={r} />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       </Dialogue>
     );

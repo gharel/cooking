@@ -124,6 +124,59 @@ test('courses : cocher survit au rechargement, « J’en ai » envoie au placard
   await expect(page.locator('.placard')).toContainText('curry');
 });
 
+test('la date de la session se change à la demande', async ({ page }) => {
+  await ouvrirSemaine(page);
+  const jour = page.getByLabel('Jour', { exact: true });
+  await expect(jour).toBeHidden();
+  const changer = page.getByRole('button', { name: 'Changer la date' });
+  await changer.click();
+  await expect(changer).toHaveAttribute('aria-expanded', 'true');
+  await jour.fill('2026-12-06');
+  await expect(page.locator('.carte-session h2')).toHaveText(/dimanche 6\sdécembre à 14\sh/);
+  await expect(page.locator('main h1')).toHaveText(/Semaine du 7\sdécembre au 13\sdécembre/);
+});
+
+test('ajouter un plat : filtres, et les plats déjà dans la fournée sont signalés', async ({ page }) => {
+  await ouvrirSemaine(page);
+  await ajouterPlat(page, 'Chili con carne', 6);
+  await page.getByRole('button', { name: 'Ajouter un plat' }).click();
+  const dialogue = page.getByRole('dialog');
+  await expect(dialogue.locator('.choix-recette', { hasText: 'Chili con carne' })).toContainText(
+    /Dans la fournée\s·\s6\sportions/,
+  );
+  const vegetarien = dialogue
+    .getByRole('group', { name: 'Filtres' })
+    .getByRole('button', { name: 'Végétarien' });
+  await vegetarien.click();
+  await expect(dialogue.locator('.choix-recette', { hasText: 'Chili con carne' })).toHaveCount(0);
+  await expect(dialogue.locator('.choix-recette').first()).toBeVisible();
+  await vegetarien.click();
+  // Trouvée par un ingrédient : la ligne est citée.
+  await dialogue.getByRole('searchbox').fill('lardons');
+  await expect(dialogue.locator('.choix-recette', { hasText: 'Quiche lorraine' })).toContainText(
+    /Avec 200\sg de lardons/,
+  );
+});
+
+test('courses : des articles ajoutés à la main, cochés, partagés et gardés', async ({ page }) => {
+  await ouvrirSemaine(page);
+  await page.goto('./#courses');
+  const champ = page.getByRole('textbox', { name: 'Ajouter un article' });
+  await champ.fill('pain, lessive ; 1,5 kg de farine');
+  await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  const autres = page.locator('.autres-articles');
+  await expect(autres.locator('.article')).toHaveText([/pain/, /lessive/, /1,5\skg de farine/]);
+  await expect(champ).toHaveValue('');
+  await autres.locator('.article', { hasText: 'lessive' }).getByRole('checkbox').check();
+  await expect(page.locator('.progression-texte')).toContainText(/1\ssur\s3/);
+  await page.getByRole('button', { name: 'Retirer pain' }).click();
+  await page.reload();
+  await expect(autres.locator('.article')).toHaveText([/lessive/, /1,5\skg de farine/]);
+  await expect(autres.locator('.article', { hasText: 'lessive' }).getByRole('checkbox')).toBeChecked();
+  await page.goto('./#semaine');
+  await expect(page.locator('.stat-lien')).toHaveText(/2\s*articles à acheter/);
+});
+
 for (const theme of ['light', 'dark'] as const) {
   for (const taille of TAILLES) {
     test(`semaine et courses à ${taille.width} px en thème ${theme}`, async ({ page }) => {

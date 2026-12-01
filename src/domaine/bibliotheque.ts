@@ -30,14 +30,31 @@ export function correspond(recette: Recette, filtre: Filtre): boolean {
   }
 }
 
-/** Recherche sans accents ni casse dans le nom, filtres cumulés, tri alphabétique français. */
+/**
+ * Ingrédient qui fait remonter la recette quand son nom ne correspond pas (« poireau » trouve la soupe aux
+ * légumes) : la ligne telle qu’écrite, ou null. Deux lettres au moins, sans accents ni casse.
+ */
+export function ingredientCorrespondant(recette: Recette, texte: string): string | null {
+  const cherche = normaliser(texte.trim());
+  if (cherche.length < 2 || normaliser(recette.nom).includes(cherche)) return null;
+  return recette.ingredients.find((i) => normaliser(i.texte).includes(cherche))?.texte ?? null;
+}
+
+/**
+ * Recherche sans accents ni casse dans le nom, puis dans les ingrédients ; filtres cumulés. Les recettes dont le
+ * nom correspond d’abord, puis celles trouvées par un ingrédient, chacune par ordre alphabétique français.
+ */
 export function filtrerRecettes(
   recettes: readonly Recette[],
   texte: string,
   filtres: readonly Filtre[],
 ): Recette[] {
   const cherche = normaliser(texte.trim());
+  const parNom = (r: Recette) => normaliser(r.nom).includes(cherche);
   return recettes
-    .filter((r) => normaliser(r.nom).includes(cherche) && filtres.every((f) => correspond(r, f)))
-    .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+    .filter(
+      (r) =>
+        (parNom(r) || ingredientCorrespondant(r, texte) !== null) && filtres.every((f) => correspond(r, f)),
+    )
+    .sort((a, b) => Number(parNom(b)) - Number(parNom(a)) || a.nom.localeCompare(b.nom, 'fr'));
 }

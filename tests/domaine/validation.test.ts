@@ -173,6 +173,12 @@ describe('lireFichier : sauvegarde complète', () => {
       'reglages.participants : valeur invalide',
     ]);
     expect(casse((c) => (c.adresses = 'aucune'))).toEqual(['adresses : liste attendue']);
+    expect(casse((c) => ((c.semaine as { libres: unknown }).libres = [{ id: '', texte: 'Pain' }]))).toEqual([
+      'semaine.libres : valeur invalide',
+    ]);
+    expect(casse((c) => ((c.semaine as { libres: unknown }).libres = [{ id: 'a1', texte: 'Pain' }]))).toEqual(
+      [],
+    );
   });
 
   it('lit toujours l’ancien export des recettes', () => {

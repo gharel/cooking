@@ -1,5 +1,5 @@
 import { RAYONS, type Rayon } from './dictionnaire';
-import type { PlatDeFournee } from './fournee';
+import { cleLibre, type ArticleLibre, type PlatDeFournee } from './fournee';
 import type { Ingredient, Recette } from './modele';
 import { arrondirQuantite, formaterQuantite, liaison, texteQuantite, uniteAccordee } from './portions';
 
@@ -153,12 +153,29 @@ export function listeDeCourses(
   };
 }
 
-/** Texte à partager (SMS, messagerie, notes). */
-export function texteDesCourses(liste: ListeCourses, cochees: readonly string[] = []): string {
+/**
+ * Articles tapés à la main : « pain, lessive ; 1,5 kg de farine » donne trois articles. Séparateurs : virgule
+ * suivie d’une espace, point-virgule, retour à la ligne (« 1,5 kg » reste entier).
+ */
+export function decouperArticles(texte: string): string[] {
+  return texte
+    .split(/\s*[;\n]\s*|,\s+/)
+    .map((t) => t.trim().replace(/[,.]$/, '').trim())
+    .filter(Boolean);
+}
+
+/** Texte à partager (SMS, messagerie, notes) : ce qui reste à acheter, articles libres en premier. */
+export function texteDesCourses(
+  liste: ListeCourses,
+  cochees: readonly string[] = [],
+  libres: readonly ArticleLibre[] = [],
+): string {
   const faites = new Set(cochees);
+  const autres = libres.filter((a) => !faites.has(cleLibre(a.id))).map((a) => `- ${a.texte}`);
+  const blocAutres = autres.length ? [`Autres articles\n${autres.join('\n')}`] : [];
   const blocs = liste.rayons
     .map((r) => ({ nom: r.nom, lignes: r.lignes.filter((l) => !faites.has(l.cle)) }))
     .filter((r) => r.lignes.length > 0)
     .map((r) => `${r.nom}\n${r.lignes.map((l) => `- ${l.texte}`).join('\n')}`);
-  return ['Courses Fournée', ...blocs].join('\n\n');
+  return ['Courses Fournée', ...blocAutres, ...blocs].join('\n\n');
 }

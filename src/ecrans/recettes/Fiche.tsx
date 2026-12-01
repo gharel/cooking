@@ -1,8 +1,10 @@
+import { useState } from 'preact/hooks';
 import { annoncer } from '../../app/annonces';
 import { rafraichir, recettes } from '../../app/bibliotheque-etat';
 import { Icone } from '../../app/icones';
 import { ancreFiche } from '../../app/routage';
 import { ORIGINES, POSTES, type Etape, type Recette } from '../../domaine/modele';
+import { texteMisALEchelle } from '../../domaine/portions';
 import { formaterDuree } from '../../domaine/texte';
 import { obtenirBase } from '../../donnees/base';
 import { exporterRecette } from '../../donnees/echange';
@@ -10,8 +12,9 @@ import { partagerFichier } from '../../app/partager';
 import { slug } from '../../domaine/texte';
 import { annulerSuppression, dupliquerRecette, supprimerRecette } from '../../donnees/recettes';
 import { Etiquettes, resume, teinte } from './commun';
-import { ouvrirChoixPlat } from '../semaine/ChoixPlat';
+import { Compteur, ouvrirChoixPlat } from '../semaine/ChoixPlat';
 import { ouvrirEditeur } from './etat-editeur';
+import { MenuActions } from './MenuActions';
 import { PhotoRecette } from './PhotoRecette';
 
 function AttributsEtape({ etape, toutes }: { etape: Etape; toutes: Etape[] }) {
@@ -41,6 +44,9 @@ function AttributsEtape({ etape, toutes }: { etape: Etape; toutes: Etape[] }) {
 }
 
 export function Fiche({ recette: r }: { recette: Recette }) {
+  // Portions affichées : les ingrédients suivent ; le texte des étapes garde les quantités de la recette.
+  const [portions, setPortions] = useState(r.portions);
+  const facteur = portions / r.portions;
   async function supprimer() {
     if (!confirm(`Supprimer la recette « ${r.nom} » ?`)) return;
     const suppression = await supprimerRecette(obtenirBase(), r.id);
@@ -88,7 +94,7 @@ export function Fiche({ recette: r }: { recette: Recette }) {
           </h1>
           <p class="sous-titre">{[r.sousTitre, resume(r)].filter(Boolean).join(' · ')}</p>
         </div>
-        <div class="actions">
+        <div class="actions actions-principales">
           <button type="button" class="bouton bouton-primaire" onClick={() => ouvrirChoixPlat(r.id)}>
             <Icone nom="plus" />
             Ajouter à la fournée
@@ -97,22 +103,17 @@ export function Fiche({ recette: r }: { recette: Recette }) {
             <Icone nom="crayon" />
             Modifier
           </button>
-          <button type="button" class="bouton bouton-secondaire" onClick={() => void partager()}>
-            <Icone nom="partage" />
-            Partager
-          </button>
-          <button type="button" class="bouton bouton-secondaire" onClick={() => window.print()}>
-            <Icone nom="livre" />
-            Imprimer
-          </button>
-          <button type="button" class="bouton bouton-secondaire" onClick={dupliquer}>
-            <Icone nom="copie" />
-            Dupliquer
-          </button>
-          <button type="button" class="bouton bouton-secondaire" onClick={supprimer}>
-            <Icone nom="poubelle" />
-            Supprimer
-          </button>
+          <MenuActions
+            libelle="Plus"
+            etiquette="Plus d’actions"
+            icone="points"
+            actions={[
+              { libelle: 'Partager', icone: 'partage', faire: () => void partager() },
+              { libelle: 'Imprimer', icone: 'livre', faire: () => window.print() },
+              { libelle: 'Dupliquer', icone: 'copie', faire: () => void dupliquer() },
+              { libelle: 'Supprimer', icone: 'poubelle', faire: () => void supprimer() },
+            ]}
+          />
         </div>
       </div>
 
@@ -160,14 +161,30 @@ export function Fiche({ recette: r }: { recette: Recette }) {
             ))}
           </div>
           <section class="carte" aria-labelledby="titre-ingredients">
-            <h2 id="titre-ingredients">Ingrédients</h2>
+            <div class="carte-entete entete-ingredients">
+              <h2 id="titre-ingredients">Ingrédients</h2>
+              <div class="choix-portions">
+                <span>Portions</span>
+                <Compteur valeur={portions} libelle="Portions affichées" changer={setPortions} />
+              </div>
+            </div>
             <ul class="ingredients">
               {r.ingredients.map((i, n) => (
                 <li key={`${n}-${i.texte}`}>
-                  {i.recetteId ? <a href={ancreFiche(i.recetteId)}>{i.texte}</a> : i.texte}
+                  {i.recetteId ? (
+                    <a href={ancreFiche(i.recetteId)}>{i.texte}</a>
+                  ) : (
+                    texteMisALEchelle(i, facteur)
+                  )}
                 </li>
               ))}
             </ul>
+            {portions !== r.portions && (
+              <p class="aide">
+                Quantités pour {portions} portions (recette écrite pour {r.portions}) ; les étapes gardent
+                celles de la recette.
+              </p>
+            )}
           </section>
         </div>
 

@@ -791,3 +791,88 @@ a.attribut {
 .lien-favori {
   cursor: grab;
 }
+
+/* Menu d’actions (« Importer » de la bibliothèque, « Plus d’actions » de la fiche). */
+.menu-actions {
+  position: relative;
+  display: inline-flex;
+}
+.menu-actions > .bouton:not(.bouton-icone) .icone + .icone {
+  width: 16px;
+  height: 16px;
+  margin-right: -4px;
+}
+.menu-liste {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 240px;
+  max-width: calc(100vw - 32px);
+  padding: 4px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+.menu-liste.a-droite {
+  right: 0;
+  left: auto;
+}
+.menu-element {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-element:hover,
+.menu-element:focus-visible {
+  background: var(--surface-2);
+}
+.menu-element .icone {
+  width: 18px;
+  height: 18px;
+  color: var(--texte-doux);
+}
+
+/* Fiche : portions affichées, ingrédients recalculés. */
+.entete-ingredients {
+  margin-bottom: 8px;
+}
+.entete-ingredients h2 {
+  margin: 0;
+}
+.entete-ingredients .choix-portions {
+  font-size: 0.92rem;
+}
+.meta-recette.avec-ingredient {
+  color: var(--texte);
+}
+@media print {
+  .entete-ingredients .compteur button {
+    display: none;
+  }
+  .entete-ingredients .compteur {
+    border: 0;
+    box-shadow: none;
+  }
+}
+/* Sur téléphone : l’action principale seule sur sa ligne, les autres en dessous (plus de bouton isolé). */
+@media (max-width: 520px) {
+  .actions-principales > .bouton-primaire:first-child {
+    flex: 1 1 100%;
+  }
+}

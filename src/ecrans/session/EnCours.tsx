@@ -10,9 +10,10 @@ import {
   figer,
   horloge,
   planningCourant,
+  revenirA,
   terminerSession,
 } from '../../app/session-etat';
-import type { Fournee } from '../../domaine/fournee';
+import type { EtatSession, Fournee } from '../../domaine/fournee';
 import { equipementDeSession } from '../../domaine/reglages';
 import { estTerminee, nouvellesFigees, passer, prolonger, terminer } from '../../domaine/session';
 import { formaterDuree } from '../../domaine/texte';
@@ -73,6 +74,12 @@ export function EnCours({ f }: { f: Fournee }) {
   const total = planning.taches.length;
   const fini = finies.size === total;
   const placementDe = (id: string) => planning.placements.find((p) => p.id === id);
+
+  /** Étape terminée (ou passée) : un appui de travers, les doigts mouillés, s’annule pendant 10 s. */
+  async function cloturer(texte: string, action: (x: EtatSession, mm: number) => EtatSession) {
+    const avant = await agir(action);
+    if (avant) annoncer(`Terminé : ${texte}`, { libelle: 'Annuler', faire: () => revenirA(avant) });
+  }
 
   async function finir() {
     if (!fini && !confirm('Des étapes ne sont pas terminées. Terminer quand même la session ?')) return;
@@ -173,7 +180,7 @@ export function EnCours({ f }: { f: Fournee }) {
                   <button
                     type="button"
                     class="bouton bouton-primaire bouton-grand"
-                    onClick={() => void agir((x, mm) => terminer(x, p.id, mm))}
+                    onClick={() => void cloturer(t.texte, (x, mm) => terminer(x, p.id, mm))}
                   >
                     <Icone nom="valider" />
                     Étape terminée
@@ -189,7 +196,7 @@ export function EnCours({ f }: { f: Fournee }) {
                     <button
                       type="button"
                       class="bouton bouton-secondaire bouton-grand"
-                      onClick={() => void agir((x, mm) => passer(x, p.id, mm, p))}
+                      onClick={() => void cloturer(t.texte, (x, mm) => passer(x, p.id, mm, p))}
                     >
                       Passer
                     </button>
@@ -232,7 +239,7 @@ export function EnCours({ f }: { f: Fournee }) {
                     <button
                       type="button"
                       class="bouton bouton-secondaire bouton-petit"
-                      onClick={() => void agir((x, mm) => terminer(x, p.id, mm))}
+                      onClick={() => void cloturer(t?.texte ?? '', (x, mm) => terminer(x, p.id, mm))}
                     >
                       Terminé
                     </button>
@@ -268,7 +275,7 @@ export function EnCours({ f }: { f: Fournee }) {
                           class="bouton bouton-texte bouton-petit"
                           onClick={() => {
                             const pl = placementDe(p.id);
-                            if (pl) void agir((x, mm) => passer(x, p.id, mm, pl));
+                            if (pl) void cloturer(t.texte, (x, mm) => passer(x, p.id, mm, pl));
                           }}
                         >
                           Passer cette étape facultative

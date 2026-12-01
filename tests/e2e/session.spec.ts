@@ -25,7 +25,10 @@ test('préparer : durée estimée, gain, équipement, veille, déroulé complet'
   await preparerFournee(page, ['Gratin dauphinois', 'Chili con carne', 'Brandade de morue']);
   await expect(page.locator('.carte-session')).toContainText(/gagnées/);
   await expect(page.locator('.veille')).toContainText('Dessaler la morue');
+  // Toutes les étapes : repliées par défaut.
   const etapes = page.locator('.deroule li');
+  await expect(etapes.first()).toBeHidden();
+  await page.getByText('Toutes les étapes, dans l’ordre').click();
   await expect(etapes.first()).toBeVisible();
   // Lavage des mains au début (en même temps que le préchauffage), rangement à la fin.
   const mains = etapes.filter({ hasText: 'Tout le monde se lave les mains' });
@@ -102,6 +105,19 @@ test('la session survit au rechargement et reprend là où elle en était', asyn
   await expect(page.locator('main h1')).toHaveText('Session en cours');
   await expect(page.locator('.maintenant h2').first()).toHaveText(titre ?? '');
   await expect(page.locator('.progression-texte')).toContainText(/1\sétape sur/);
+});
+
+test('une étape terminée par erreur s’annule', async ({ page }) => {
+  await preparerFournee(page, ['Dahl de lentilles']);
+  await page.getByRole('button', { name: 'Lancer la session' }).click();
+  const maintenant = page.locator('.maintenant h2').first();
+  const premiere = (await maintenant.textContent()) ?? '';
+  await page.getByRole('button', { name: 'Étape terminée' }).first().click();
+  await expect(maintenant).not.toHaveText(premiere);
+  await expect(page.locator('.progression-texte')).toContainText(/1\sétape sur/);
+  await page.getByRole('status').getByRole('button', { name: 'Annuler' }).click();
+  await expect(maintenant).toHaveText(premiere);
+  await expect(page.locator('.progression-texte')).toContainText(/0\sétape sur/);
 });
 
 for (const theme of ['light', 'dark'] as const) {

@@ -30,8 +30,9 @@ export function libellePlace(p: Placement, participants: readonly string[]): str
   return p.voie.startsWith('plan') ? qui : `${qui} · ${ou}`;
 }
 
+/** Couleur de la recette ; neutre pour une étape commune à plusieurs recettes ou sans recette (hygiène). */
 export const classeTache = (t: Tache | undefined): string =>
-  t ? (t.recettes.length > 1 ? 'teinte-commun' : `teinte-${teinte(t.recettes[0] ?? '')}`) : '';
+  t ? (t.recettes.length === 1 ? `teinte-${teinte(t.recettes[0] ?? '')}` : 'teinte-commun') : '';
 
 interface Props {
   taches: readonly Tache[];
@@ -71,7 +72,13 @@ export function Frise({ taches, placements, duree, maintenant, heure, participan
   });
 
   return (
-    <div class="frise" style={{ '--maintenant': maintenant === null ? '-10%' : pct(maintenant) }}>
+    <div
+      class="frise"
+      style={{
+        '--maintenant': maintenant === null ? '-10%' : pct(maintenant),
+        '--minutes': Math.round(echelle),
+      }}
+    >
       <div class="frise-axe" aria-hidden="true">
         <div class="frise-voie" />
         <div class="frise-piste">

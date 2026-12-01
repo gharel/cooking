@@ -256,7 +256,7 @@ export function PlatsPrepares() {
               const f = fraicheur(p, jour);
               const recette = p.recetteId ? recettes.value.find((r) => r.id === p.recetteId) : undefined;
               return (
-                <li key={p.id} class="plat">
+                <li key={p.id} class={`plat plat-${f.niveau}`}>
                   <div class="plat-entete">
                     <h2>{recette ? <a href={ancreFiche(recette.id)}>{p.nom}</a> : p.nom}</h2>
                     <span class={`pastille ${PASTILLES[f.niveau]}`}>{libelleJours(p, jour)}</span>
@@ -304,8 +304,9 @@ export function PlatsPrepares() {
                     )}
                     <button
                       type="button"
-                      class="bouton bouton-texte bouton-petit"
+                      class="bouton bouton-icone bouton-discret bouton-retirer"
                       aria-label={`Retirer ${p.nom}`}
+                      title="Retirer"
                       onClick={async () => {
                         await remplacerPlats([p.id], []);
                         annoncer(`${p.nom} retiré.`, {
@@ -314,7 +315,7 @@ export function PlatsPrepares() {
                         });
                       }}
                     >
-                      Retirer
+                      <Icone nom="poubelle" />
                     </button>
                   </div>
                 </li>

@@ -29,7 +29,7 @@ export function Recettes({ recette }: { recette: string | undefined }) {
   return (
     <>
       {trouvee ? (
-        <Fiche recette={trouvee} />
+        <Fiche key={`${trouvee.id}-${trouvee.portions}`} recette={trouvee} />
       ) : (
         <Bibliotheque
           message={
