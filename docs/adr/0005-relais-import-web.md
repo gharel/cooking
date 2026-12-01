@@ -1,6 +1,6 @@
 # ADR 0005 : un petit relais pour importer une recette depuis son adresse
 
-- Statut : **accepté** le 1er décembre 2026 (spec 011, partie A, validée par l’utilisateur) ; **mise en ligne en attente** d’un compte Cloudflare
+- Statut : **abandonné** le 1er décembre 2026, avant toute mise en ligne : l’utilisateur ne veut pas de Cloudflare (« met tout en place, sans cloudflare »), et tout autre hébergeur de relais demanderait aussi un compte. Remplacé par l’ADR 0006 (favori « Vers Fournée »). Le code du relais a été retiré ; il reste dans l’historique git (commit 1ad1d64).
 - Date : 2026-12-01
 
 ## Contexte

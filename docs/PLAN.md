@@ -1,6 +1,6 @@
 # Plan produit et technique : Fournée
 
-> Statut : **version 1 livrée** les 25 et 26 novembre 2026 (lots 0 à 5, specs `docs/specs/001` à `006`), puis lots 6 à 8 (specs `007` à `009`, version 1.3) ; lots 9 et 10 livrés le 1er décembre 2026 (specs `010` et `011`, version 1.4 ; le relais de l’import par adresse attend sa mise en ligne). Validé le 25 novembre avec deux ajouts demandés : les recettes de famille ou maison, et le mode « Ce qu’il reste ». « Fournée » (une fournée, c’est un batch) est le nom définitif, et le code est sous licence MIT (décisions du 1er décembre 2026). Application : https://gharel.github.io/cooking/ ; maquette : https://gharel.github.io/cooking/maquette/.
+> Statut : **version 1 livrée** les 25 et 26 novembre 2026 (lots 0 à 5, specs `docs/specs/001` à `006`), puis lots 6 à 8 (specs `007` à `009`, version 1.3) ; lots 9 et 10 livrés le 1er décembre 2026 (specs `010` et `011`, versions 1.4 et 1.5 ; l’import depuis une page web passe par le favori « Vers Fournée », sans serveur). Validé le 25 novembre avec deux ajouts demandés : les recettes de famille ou maison, et le mode « Ce qu’il reste ». « Fournée » (une fournée, c’est un batch) est le nom définitif, et le code est sous licence MIT (décisions du 1er décembre 2026). Application : https://gharel.github.io/cooking/ ; maquette : https://gharel.github.io/cooking/maquette/.
 >
 > Décisions : socle commun shadcn des applis perso depuis le 1er décembre 2026, terracotta en couleur de marque (pas la charte Skazy) ; Preact + TypeScript ; dépôt public `gharel/cooking` publié sur GitHub Pages.
 
@@ -213,9 +213,9 @@ Chaque lot commence par une spec courte dans `docs/specs/` et se termine par une
 | **7. Repas à l’extérieur et installation** (spec 008) | Repas « À l’extérieur » (ponctuel ou tous les midis, tous les soirs de la semaine), bouton « Installer » (fenêtre du navigateur, marche à suivre sur iPhone) | Voir la spec 008 : repas exclu du compte, de la répartition et des rappels ; bouton qui disparaît une fois installée |
 | **8. Rappel de sauvegarde** (spec 009) | Date du dernier export, rappel dans Semaine et Recettes quand des recettes ne sont sauvegardées nulle part depuis 7 jours, « Plus tard » | Voir la spec 009 : recettes de départ intactes ignorées, rappel après 7 jours, report de 7 jours, export qui efface le rappel |
 | **9. Sauvegarde complète** (spec 010) | Un seul fichier qui peut tout contenir, en cochant ce qu’on exporte : recettes, photos, semaine en cours, historique, frigo et ce qu’il reste, adresses, réglages ; import qui ajoute sans écraser | Voir la spec 010 : aller-retour complet sur un appareil vierge, rien d’écrasé, semaine et réglages remplacés seulement si on le coche, ancien format toujours lu |
-| **10. Importer autrement** (spec 011) | Recette depuis une adresse web (petit relais), depuis une photo de fiche (lecture du téléphone, option dans l’application), dictée | Voir la spec 011 : texte toujours relu avant d’enregistrer, repli sur le collage, rien de chargé au démarrage |
+| **10. Importer autrement** (spec 011) | Recette depuis une page web en un geste (favori « Vers Fournée »), depuis une photo de fiche (lecture du téléphone, option dans l’application), dictée | Voir la spec 011 : texte toujours relu avant d’enregistrer, repli sur le collage, aucun serveur, rien de chargé au démarrage |
 
-L’import direct par URL se heurte au CORS dans un navigateur : au MVP, on colle le contenu ou on partage la page vers l’application (Web Share Target). Depuis la spec 011 (partie A, ADR 0005), un petit relais lit l’adresse à notre place ; tant qu’il n’est pas en ligne, le collage reste le seul chemin.
+L’import direct par URL se heurte au CORS dans un navigateur : au MVP, on colle le contenu ou on partage la page vers l’application (Web Share Target). Depuis la spec 011 (partie A, ADR 0006), le favori « Vers Fournée » lit la recette sur la page ouverte et l’envoie à Fournée, sans serveur ; le relais envisagé (ADR 0005) est abandonné.
 
 ## 11. Qualité et vérifications
 
@@ -241,7 +241,7 @@ Décisions prises en livrant (détail dans les specs) :
 - **Fours** : 2 plats par four à la même température ; un préchauffage devient inutile si le four est déjà chaud.
 - **Décongélation** : 24 h au frigo ; rappel la veille au soir.
 - **Écrans chargés à la demande** pour tenir le budget de 60 ko au démarrage (51,9 ko depuis que l’ordonnanceur et le dictionnaire en sont sortis, le 26 novembre 2026 ; 53,1 ko avec le socle shadcn, le 1er décembre 2026).
-- **Reconnaissance de texte sur photo** dans l’application reportée (ADR 0002) ; « Depuis une photo » conduit à la lecture du téléphone, « Dicter » à la reconnaissance vocale du navigateur, et l’import par adresse passe par un relais (spec 011, ADR 0005).
+- **Reconnaissance de texte sur photo** dans l’application reportée (ADR 0002) ; « Depuis une photo » conduit à la lecture du téléphone, « Dicter » à la reconnaissance vocale du navigateur, et l’import d’une page web par le favori « Vers Fournée » (spec 011, ADR 0006).
 - **Notification du dîner** sans serveur : minuterie dans la page et agenda `.ics` (ADR 0003).
 - **Session à plusieurs** : une tâche active va à la personne libre qui a le moins travaillé ; le lavage de la planche après la viande crue fait partie de la découpe (spec 007).
 - **Repas à l’extérieur** : un drapeau du repas, sans état de semaine à part ; les cases « Midis » et « Soirs » s’en déduisent (spec 008).

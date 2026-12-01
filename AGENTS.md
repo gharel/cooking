@@ -14,7 +14,7 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 **Rattrapage du 26 novembre 2026 (version 1.3)** : specs 004 à 006 revérifiées et closes ; tests de la session en direct ; budget de démarrage ramené à 51,9 ko ; Session, Frigo et Editeur découpés ; captures refaites depuis l’application ; **lot 8** (spec `009`) : rappel de sauvegarde des recettes.
 
-**Version 1.4** (1er décembre 2026) : **lot 9** (spec `010`, ADR `0004`) sauvegarde complète en cochant ce qu’on exporte ; **lot 10** (spec `011`, ADR `0005`) dicter la recette, « Depuis une photo » (lecture du téléphone), import par adresse grâce à un petit relais, codé et testé mais **pas encore en ligne** (compte Cloudflare de l’utilisateur à créer) ; la lecture de photo dans l’application reste reportée. Toute nouvelle fonctionnalité repart d’une spec `docs/specs/012-…`.
+**Version 1.4** (1er décembre 2026) : **lot 9** (spec `010`, ADR `0004`) sauvegarde complète en cochant ce qu’on exporte ; **lot 10** (spec `011`, ADR `0005`) dicter la recette, « Depuis une photo » (lecture du téléphone) ; la lecture de photo dans l’application reste reportée. **Version 1.5** (même jour) : l’import depuis une page web passe par le favori « Vers Fournée » (ADR 0006), sans serveur ni compte ; le relais (ADR 0005) est abandonné. Toute nouvelle fonctionnalité repart d’une spec `docs/specs/012-…`.
 
 **Nom et licence** (1er décembre 2026) : « Fournée » est le nom définitif ; le code est sous licence MIT (`LICENSE`, `package.json`).
 
@@ -36,9 +36,9 @@ src/domaine/               Logique pure, sans DOM, testée : modèle, dictionnai
                            courses, ordonnanceur (hygiène et ménage compris), session (direct), stock (frigo,
                            rappels, restes), idées, soir (dîner du jour, roulette, adresses, agenda .ics),
                            schema-org (import web), partage (statistiques, textes), sauvegarde (rappel, parties
-                           à cocher), dictée, typographie
+                           à cocher), dictée, favori « Vers Fournée » (script et réception), typographie
 src/donnees/               IndexedDB (Dexie, schéma v3), recettes, photos, fournées, réglages, adresses, sauvegarde,
-                           export et import (recettes seules ou sauvegarde complète), relais (import par adresse)
+                           export et import (recettes seules ou sauvegarde complète)
 src/ecrans/                Un écran par fichier, chargé à la demande ; ses parties dans frigo/, recettes/, semaine/,
                            session/ (un fichier par panneau ou dialogue, plus un commun pour les petites fonctions)
 src/styles/                jetons.css (seul fichier où une couleur est écrite), base, composants, coque, un par écran
@@ -46,11 +46,9 @@ public/favicon.svg         Logo cocotte (Lucide) ; icônes PWA générées au bu
 maquette/index.html        Maquette de départ (données fictives, ancienne charte), copiée dans dist/maquette/
 outils/budget.js           Poids du JavaScript de démarrage (60 ko gzip au plus)
 outils/captures.js         Captures de docs/captures/ depuis l’application construite (données fictives)
-outils/relais/             Relais de l’import par adresse (Cloudflare Worker, ADR 0005) et son wrangler.toml
 tests/domaine/             Vitest ; ordonnanceur.test.ts vérifie ses propriétés avec fast-check ;
                            depart.test.ts compare l’annexe 002 aux données
 tests/donnees/             Vitest + fake-indexeddb : installation, duplication, suppression, export et import
-tests/relais/              Vitest : le relais (adresses, origines, extraction du JSON-LD, erreurs)
 tests/e2e/                 Playwright + axe-core ; iphone.spec.ts tourne dans WebKit (iPhone 13)
 docs/                      PLAN.md, BENCHMARK.md, adr/ (décisions), specs/ (une par fonctionnalité), captures/
 ```
@@ -59,19 +57,18 @@ Les recettes de départ (`src/donnees/recettes-de-depart.ts`) sont la source uni
 
 ## Commandes
 
-| Commande                                                     | Rôle                                                                                                          |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `npm install`                                                | Dépendances **et hooks git** (`check` avant commit, `test:e2e` et `budget` avant push)                        |
-| `npx playwright install chromium webkit`                     | Navigateurs des tests e2e (une fois)                                                                          |
-| `npm run dev`                                                | Serveur de développement Vite (http://localhost:5173/)                                                        |
-| `npm run check`                                              | ESLint, Prettier, TypeScript, html-validate, Vitest                                                           |
-| `npm run test:e2e`                                           | Build puis Playwright + axe : 5 écrans × 5 tailles × 2 thèmes, thème, hors ligne, iPhone                      |
-| `npm run budget`                                             | Poids du JavaScript de démarrage, après un build                                                              |
-| `npm run annexe`                                             | Régénère l’annexe des recettes de départ après une modification des données                                   |
-| `npm run captures`                                           | Refait les captures de `docs/captures/`, après un build                                                       |
-| `npx wrangler@4 deploy --config outils/relais/wrangler.toml` | Met le relais en ligne (après `npx wrangler@4 login`), puis recopier son adresse dans `src/donnees/relais.ts` |
-| `npm run build`                                              | Build de production dans `dist/` (base `/cooking/`, maquette comprise)                                        |
-| `npm run apercu`                                             | Sert `dist/` sur http://localhost:4182/cooking/ ; `PORT_E2E` change le port des tests                         |
+| Commande                                 | Rôle                                                                                     |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm install`                            | Dépendances **et hooks git** (`check` avant commit, `test:e2e` et `budget` avant push)   |
+| `npx playwright install chromium webkit` | Navigateurs des tests e2e (une fois)                                                     |
+| `npm run dev`                            | Serveur de développement Vite (http://localhost:5173/)                                   |
+| `npm run check`                          | ESLint, Prettier, TypeScript, html-validate, Vitest                                      |
+| `npm run test:e2e`                       | Build puis Playwright + axe : 5 écrans × 5 tailles × 2 thèmes, thème, hors ligne, iPhone |
+| `npm run budget`                         | Poids du JavaScript de démarrage, après un build                                         |
+| `npm run annexe`                         | Régénère l’annexe des recettes de départ après une modification des données              |
+| `npm run captures`                       | Refait les captures de `docs/captures/`, après un build                                  |
+| `npm run build`                          | Build de production dans `dist/` (base `/cooking/`, maquette comprise)                   |
+| `npm run apercu`                         | Sert `dist/` sur http://localhost:4182/cooking/ ; `PORT_E2E` change le port des tests    |
 
 ## Façon de travailler
 
@@ -96,14 +93,14 @@ Les recettes de départ (`src/donnees/recettes-de-depart.ts`) sont la source uni
 - **Responsive** : barre d’onglets en bas sur téléphone (zones sûres `env(safe-area-inset-*)`), barre latérale à partir de 900 px. Cibles d’au moins 44 px (36 px pour les boutons secondaires compacts). Aucun défilement horizontal de la page ; la frise de session défile dans son propre cadre.
 - **Accessibilité** : WCAG 2.2 AA, navigation au clavier, focus visible, `prefers-reduced-motion` respecté, une seule `h1` par écran, le focus va sur la `h1` après un changement d’écran.
 - **Hors ligne** : `vite-plugin-pwa` (Workbox, `autoUpdate`, `clientsClaim`, `skipWaiting`) met tout le site en cache, sauf la maquette et les sous-ensembles de polices inutiles au français. La navigation vers `/maquette/` n’est jamais servie par l’application (`navigateFallbackDenylist`).
-- **Données** : locales (IndexedDB), aucun compte, aucune télémétrie, aucune ressource distante à l’exécution (polices auto-hébergées par `@fontsource-variable` ; la maquette, elle, charge Google Fonts), sauf deux, choisies par l’utilisateur et dites à l’écran : le relais de Fournée quand on importe une adresse (ADR 0005), le service de reconnaissance vocale du navigateur quand on dicte. Export et import JSON versionnés ; un import invalide est refusé sans rien écraser. Schéma Dexie versionné (`src/donnees/base.ts`) : toute évolution ajoute une version, sa migration et un test. Le stockage persistant est demandé ; s’il est refusé, un avertissement (masquable) conseille l’installation et l’export.
+- **Données** : locales (IndexedDB), aucun compte, aucune télémétrie, aucune ressource distante à l’exécution (polices auto-hébergées par `@fontsource-variable` ; la maquette, elle, charge Google Fonts), sauf une, choisie par l’utilisateur et dite à l’écran : le service de reconnaissance vocale du navigateur quand on dicte. Export et import JSON versionnés ; un import invalide est refusé sans rien écraser. Schéma Dexie versionné (`src/donnees/base.ts`) : toute évolution ajoute une version, sa migration et un test. Le stockage persistant est demandé ; s’il est refusé, un avertissement (masquable) conseille l’installation et l’export.
 - **Recettes de famille** : le texte saisi est conservé à l’identique et toujours consultable ; la structuration (étapes, durées, postes) n’est qu’une proposition, enregistrée seulement après relecture, et toute valeur devinée est signalée comme telle. Ne jamais réécrire ni « corriger » le texte d’origine.
 - **Dépôt public** : aucune vraie recette de famille, photo, nom de proche ni donnée personnelle dans le dépôt, les tests ou les captures. Exemples fictifs seulement. Exception voulue par l’utilisateur (26 novembre 2026) : les prénoms de test des participants sont « Guillaume » et « Hélène ».
 - **Sécurité alimentaire** : les durées de conservation sont des valeurs par défaut prudentes (3 jours au frigo, 3 mois au congélateur), modifiables par recette et accompagnées de leur source. Ne jamais présenter l’application comme un avis sanitaire.
 - **Ordonnanceur** : fonction pure et déterministe (`src/domaine/ordonnanceur.ts`). Toute modification garde les propriétés testées avec fast-check : dépendances respectées, aucun feu ni cuisinier en double emploi, 2 plats au plus et une seule température par four, durée au moins égale au chemin critique, tâches figées respectées. La session en direct (`src/domaine/session.ts`) fige les tâches réellement commencées (dépendances finies, cuisinier libre) et recalcule le reste à partir de « maintenant ». Une tâche active va à la personne libre qui a le moins travaillé. `ajouterHygiene` ajoute lavage des mains, vaisselle, nettoyage et rangement, et fait passer les légumes avant la viande crue ; le lavage de la planche fait partie de la découpe crue (même personne). Les options d’une session sont figées à son lancement.
 - **Écritures de la fournée** : toujours par `modifierFournee` (`src/app/fournee-etat.ts`), qui applique en mémoire puis met l’écriture en file ; ne jamais écrire la fournée courante directement, sous peine d’écraser une modification plus récente.
 - **Écrans à la demande** : chaque écran est un morceau séparé (`aLaDemande`), préchargé après le premier affichage ; le budget de démarrage (60 ko) le vérifie. Un nouvel écran suit le même chemin.
-- **Partage et import** : un fichier de recette partagé est un export Fournée (`fournee-recettes`, version 1 : sous-recettes et photos comprises) ; l’import web lit le JSON-LD schema.org collé, ou celui d’une adresse via le relais (`src/donnees/relais.ts` ; adresse vide = champ masqué, collage seul) ; les partages reçus arrivent en `?titre=&texte=&adresse=` (Web Share Target) et, avec le relais, l’adresse s’importe seule. Les tests e2e branchent un faux relais par `window.fourneeRelais`.
+- **Partage et import** : un fichier de recette partagé est un export Fournée (`fournee-recettes`, version 1 : sous-recettes et photos comprises) ; l’import web lit le JSON-LD schema.org collé, ou celui qu’envoie le favori « Vers Fournée » (ADR 0006 : script `src/domaine/favori.ts` exécuté sur la page de la recette, recette dans l’ancre `#importer=…`, lue au démarrage par `src/domaine/import-favori.ts`, puis éditeur ouvert directement) ; les partages reçus arrivent en `?titre=&texte=&adresse=` (Web Share Target), préremplis. Le script du favori reste en JavaScript simple, sans dépendance ni commentaire `//` (il tient sur une ligne).
 - **Reconnaissance de texte** : dans l’application, reportée (ADR 0002 ; partie B2 de la spec 011) ; « Depuis une photo » conduit à la lecture du téléphone (« Analyser le texte » sur iPhone, Google Lens sur Android).
 - **Dictée** : Web Speech API (`SpeechRecognition`, `fr-FR`), seulement où elle existe (sinon l’astuce du micro du clavier) ; le texte dicté s’ajoute à la fin du champ, jamais à la place ; explication de la confidentialité avant la première dictée (`localStorage`, `fournee:dictee-expliquee`).
 - **Ce soir** : le dîner du jour vient d’abord du choix de dernière minute (réglages, valable le jour dit), puis du planning (fournée courante, puis semaine de la dernière session). Les recettes « du soir » se cuisinent le jour même : courses oui, session et alertes de conservation non. Notification seulement application ouverte ou en arrière-plan ; l’agenda `.ics` est la voie sûre (ADR 0003). Liens des adresses : `http` ou `https` seulement.

@@ -1,6 +1,6 @@
 # 011 : importer une recette depuis une adresse web, une photo de fiche ou la dictée
 
-- Statut : **livrée** le 1er décembre 2026 (commits 744b425 et 1ad1d64), après validation par l’utilisateur le même jour (« ok valide les 2 specs, implemente ») avec les recommandations de la fin de la spec. Parties B1 et C en service ; partie A codée et testée, **relais pas encore en ligne** (compte Cloudflare de l’utilisateur à créer, voir ADR 0005) ; partie B2 reportée
+- Statut : **livrée** le 1er décembre 2026 (commits 744b425 et 1ad1d64, puis le favori), après validation par l’utilisateur le même jour (« ok valide les 2 specs, implemente ») avec les recommandations de la fin de la spec. Partie A refaite le même jour sans relais, à sa demande (« met tout en place, sans cloudflare ») : le favori « Vers Fournée » (ADR 0006) remplace le relais (ADR 0005, abandonné). Parties A, B1 et C en service ; partie B2 reportée
 - Lot : 10 (voir `docs/PLAN.md`, section 10), en trois parties livrables séparément : A, B et C
 - Décisions : voir la fin de la spec (prises avec la validation)
 
@@ -14,17 +14,17 @@ Ce qui existe :
 
 Règle commune aux trois parties : le texte obtenu arrive dans les champs de l’éditeur et reste modifiable jusqu’à l’enregistrement ; une fois enregistré, le texte d’origine est gardé tel quel (règle « Recettes de famille »). La structuration reste une proposition à relire, comme aujourd’hui.
 
-## A. Depuis une adresse web
+## A. Depuis une page web, en un geste : le favori « Vers Fournée »
 
-On colle une adresse (ou on partage la page vers Fournée), et la recette arrive sans copier-coller.
+On lit une recette sur un site, et elle arrive dans Fournée sans copier-coller.
 
-Comme le navigateur ne peut pas lire la page lui-même, il faut un **petit relais** : un service en ligne qui va chercher la page et ne renvoie que la recette. Proposition : un Cloudflare Worker (offre gratuite, environ 50 lignes) qui n’accepte que des adresses `http` ou `https`, limite la taille et le temps de réponse, ne garde rien, ne répond qu’à `gharel.github.io` et renvoie seulement le JSON-LD `Recipe` de la page.
+Un navigateur ne laisse pas une page lire un autre site (CORS) : Fournée ne peut pas aller chercher une adresse elle-même, et un relais en ligne demanderait un compte chez un hébergeur (refusé : « sans cloudflare »). Le **favori** retourne le problème : c’est la page de la recette, déjà ouverte, qui donne sa recette. Ajouté une fois au navigateur, le favori « Vers Fournée » lit le JSON-LD schema.org de la page ouverte et ouvre Fournée avec la recette dans l’ancre de l’adresse (`#importer=…`), qui ne part vers aucun serveur.
 
-- [x] Dans « Depuis une page web », un champ « Adresse de la page » et « Importer » : la recette (nom, portions, ingrédients, étapes, durées) s’affiche pour relecture, avec l’adresse comme source.
-- [x] Une page partagée vers Fournée installée lance l’import de son adresse sans autre geste.
-- [x] Page sans recette structurée, site qui refuse, hors ligne ou relais injoignable : un message dit pourquoi, et le collage du texte reste proposé dans le même dialogue.
-- [x] Le relais refuse toute adresse qui n’est pas `http` ou `https` et toute réponse trop grosse (tests du relais).
-- [x] Le dialogue dit, avant le premier import, que l’adresse passe par le relais de Fournée, qui ne garde rien.
+- [x] Dans « Depuis une page web », « Installer le favori » ouvre la marche à suivre de l’appareil : sur ordinateur, un lien « Vers Fournée » à glisser dans la barre de favoris ; sur iPhone et Android, « Copier le code du favori », puis le coller comme adresse d’un signet.
+- [x] Sur la page d’une recette, toucher le favori ouvre Fournée sur l’éditeur, avec la recette (nom, portions, ingrédients, étapes) à relire et l’adresse de la page comme source.
+- [x] Sur une page sans recette lisible, le favori le dit et ne quitte pas la page ; le collage du texte reste proposé.
+- [x] Fournée ne lit l’ancre que si elle vient du favori et est intacte (taille limitée, adresse source `http` ou `https` seulement) ; rien n’est envoyé à un serveur.
+- [x] Sur iPhone, la marche à suivre prévient que le favori ouvre la Fournée du navigateur (l’application installée a ses propres données).
 
 ## B. Depuis une photo de la fiche
 
@@ -53,7 +53,7 @@ Le micro du clavier marche déjà, mais un bouton le rend visible et permet de d
 - [x] Parcours à 360 px, en clair et en sombre : pas de débordement, aucune violation axe.
 - [x] Budget de démarrage inchangé : tout se charge avec l’éditeur ou le dialogue d’import.
 
-Vérification : `tests/relais/relais.test.ts` (adresses, origines, JSON-LD, erreurs), `tests/donnees/relais.test.ts` (client du relais), `tests/domaine/dictee.test.ts`, `tests/e2e/importer-autrement.spec.ts` (dictée avec une reconnaissance simulée, aide photo sur ordinateur et sur iPhone, import par adresse avec un faux relais, page partagée, 360 px en clair et en sombre). Pas vérifié : le relais réel (pas encore déployé), « Analyser le texte » et la dictée sur un vrai iPhone.
+Vérification : `tests/domaine/favori.test.ts` (le script du favori exécuté contre une fausse page, puis la réception dans Fournée), `tests/domaine/dictee.test.ts`, `tests/e2e/importer-autrement.spec.ts` (dictée avec une reconnaissance simulée, aide photo sur ordinateur et sur iPhone, favori touché sur un faux site de recettes jusqu’à la recette enregistrée, page sans recette, copie du code, 360 px en clair et en sombre). Pas vérifié : le favori dans Safari et Brave sur un vrai iPhone, « Analyser le texte » et la dictée sur un vrai iPhone.
 
 ## Hors périmètre
 
@@ -61,13 +61,13 @@ Recettes en vidéo (YouTube, TikTok, Instagram) ; import de plusieurs adresses d
 
 ## Décisions (prises le 1er décembre 2026 : les recommandations ci-dessous)
 
-1. **Relais pour la partie A** : le créer (recommandé : c’est la seule façon d’importer une adresse sans copier-coller) ou garder le copier-coller. S’il est créé, il faut un compte Cloudflare gratuit à ton nom et un jeton pour le déployer ; c’est la première ressource distante de l’application, utilisée seulement à l’import d’une adresse, et elle demande un ADR (0005).
+1. **Partie A** : d’abord un relais (ADR 0005) ; refait le jour même avec le favori « Vers Fournée » (ADR 0006), sans serveur ni compte, à la demande de l’utilisateur (« sans cloudflare »).
 2. **Partie B2** : la livrer avec B1, ou attendre d’avoir essayé « Analyser le texte » sur de vraies fiches (recommandé : B1 ne coûte rien et lit aussi l’écriture lisible ; B2 ajoute 3 à 5 Mo pour l’imprimé seulement). Si B2 est retenue, l’ADR 0002 est révisé.
-3. **Ordre** : proposé C (petite, utile tout de suite), puis B1, puis A dès que le relais existe, B2 en dernier si besoin.
+3. **Ordre** : C, puis B1, puis A ; B2 en dernier si besoin.
 
 ## Notes techniques
 
-- A : `outils/relais/` (Worker et ses tests), `src/ecrans/recettes/ImportWeb.tsx` (champ adresse, appel au relais, repli), lecture JSON-LD existante (`src/domaine/schema-org.ts`), arrivée par `?adresse=` (Web Share Target déjà en place).
+- A : `src/domaine/favori.ts` (script du favori, en JavaScript simple, sans dépendance), `src/domaine/import-favori.ts` (lecture de l’ancre au démarrage, minuscule), `src/ecrans/recettes/FavoriFournee.tsx` (installation), `src/ecrans/recettes/ImportWeb.tsx` (lecture automatique de la recette reçue).
 - B1 : marche à suivre selon la plateforme (`src/domaine/installation.ts` sait déjà distinguer iPhone et Android).
 - B2 : `tesseract.js` en import dynamique depuis l’éditeur, données du français servies par le site (pas de ressource tierce), exclues du cache de départ et mises en cache au premier usage.
 - C : `SpeechRecognition` ou `webkitSpeechRecognition`, `lang = 'fr-FR'`, résultats intermédiaires affichés à part, seuls les résultats définitifs ajoutés au champ. Tests e2e avec une reconnaissance simulée.
