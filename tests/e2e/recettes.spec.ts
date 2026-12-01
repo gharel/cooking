@@ -127,6 +127,7 @@ test('une recette de départ supprimée se réinstalle à la demande', async ({ 
   accepterConfirmations(page);
   await page.goto('./#recettes/depart-ratatouille');
   await page.getByRole('button', { name: 'Supprimer' }).click();
+  await expect(page).toHaveURL(/#recettes$/);
   await expect(cartes(page)).toHaveCount(23);
   await page.reload();
   await expect(cartes(page)).toHaveCount(23);
@@ -171,6 +172,8 @@ test('export puis import dans un navigateur vierge ; un fichier invalide est ref
   page,
   browser,
 }) => {
+  // Deux navigateurs démarrés l’un après l’autre : sous charge, ce scénario dépasse les 30 s par défaut.
+  test.slow();
   await bibliotheque(page);
   await creerHachis(page);
   await page.getByRole('button', { name: 'Enregistrer la recette' }).click();
@@ -227,26 +230,36 @@ test('export puis import dans un navigateur vierge ; un fichier invalide est ref
   await vierge.context().close();
 });
 
+// Bibliothèque, fiche et éditeur dans des tests séparés : une analyse axe chacun (ensemble, ils
+// dépassaient les 30 s allouées quand la machine était chargée).
 for (const theme of ['light', 'dark'] as const) {
   for (const taille of TAILLES) {
-    test(`recettes à ${taille.width} px en thème ${theme} : bibliothèque, fiche et éditeur`, async ({
-      page,
-    }) => {
+    const preparer = async (page: Page) => {
       await page.emulateMedia({ colorScheme: theme });
       await page.setViewportSize(taille);
-      await bibliotheque(page);
-      expect(await debordement(page), 'bibliothèque').toBe(0);
-      expect(await violationsAxe(page), 'bibliothèque').toEqual([]);
+    };
 
+    test(`bibliothèque à ${taille.width} px en thème ${theme}`, async ({ page }) => {
+      await preparer(page);
+      await bibliotheque(page);
+      expect(await debordement(page)).toBe(0);
+      expect(await violationsAxe(page)).toEqual([]);
+    });
+
+    test(`fiche à ${taille.width} px en thème ${theme}`, async ({ page }) => {
+      await preparer(page);
       await page.goto('./#recettes/depart-brandade');
       await expect(page.locator('main h1')).toHaveText('Brandade de morue');
-      expect(await debordement(page), 'fiche').toBe(0);
-      expect(await violationsAxe(page), 'fiche').toEqual([]);
+      expect(await debordement(page)).toBe(0);
+      expect(await violationsAxe(page)).toEqual([]);
+    });
 
-      await page.goto('./#recettes');
+    test(`éditeur à ${taille.width} px en thème ${theme}`, async ({ page }) => {
+      await preparer(page);
+      await bibliotheque(page);
       await creerHachis(page);
       await expect(page.getByRole('dialog').locator('.etape-editable')).toHaveCount(5);
-      expect(await violationsAxe(page), 'éditeur').toEqual([]);
+      expect(await violationsAxe(page)).toEqual([]);
       const debordeEditeur = await page
         .getByRole('dialog')
         .evaluate(
@@ -256,7 +269,7 @@ for (const theme of ['light', 'dark'] as const) {
             (d.querySelector('.editeur-corps')?.scrollWidth ?? 0) -
             (d.querySelector('.editeur-corps')?.clientWidth ?? 0),
         );
-      expect(debordeEditeur, 'éditeur').toBe(0);
+      expect(debordeEditeur).toBe(0);
     });
   }
 }

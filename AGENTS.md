@@ -114,6 +114,7 @@ Les recettes de départ (`src/donnees/recettes-de-depart.ts`) sont la source uni
 
 - Logique : tester un résultat observable, les cas limites, la non-mutation ; tests déterministes, sans réseau ni horloge réelle (minuteurs avec une horloge simulée).
 - Interface : 360, 390, 820, 1280 et 1920 px, en clair et en sombre ; pas de défilement horizontal, aucun texte coupé, axe sans violation. Pour un souci de couleurs sur téléphone, penser d’abord à Brave iOS (Dark Reader) et le reproduire avec le paquet `darkreader` injecté dans Playwright WebKit (iPhone).
+- Tests e2e stables sous charge (autre session qui lance ses tests en même temps) : une seule analyse axe par test (découper par écran ou par vue plutôt qu’enchaîner) ; `test.slow()` seulement pour un scénario qui démarre un second navigateur ; viser un élément par son identifiant quand une fenêtre rendue dans la même zone ajoute son propre titre ; attendre l’adresse (`toHaveURL`) avant de recharger après une navigation. Vérifié le 1er décembre 2026 avec deux séries en parallèle (`--workers=8`, `--repeat-each=2`). Si un serveur d’aperçu occupe déjà le port 4182, Playwright le réutilise et teste une autre version : lancer avec `PORT_E2E` sur un port libre.
 - Captures dans `docs/captures/`, sans données personnelles : `npm run build && npm run captures` après un changement visible.
 
 ## Git et publication

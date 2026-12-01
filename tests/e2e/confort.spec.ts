@@ -51,6 +51,8 @@ test('partager une recette produit un fichier qui s’importe ailleurs, sous-rec
   page,
   browser,
 }) => {
+  // Deux navigateurs démarrés l’un après l’autre : sous charge, ce scénario dépasse les 30 s par défaut.
+  test.slow();
   await sansPartageSysteme(page);
   await page.goto('./#recettes/depart-lasagne');
   const telechargement = page.waitForEvent('download');

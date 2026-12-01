@@ -8,15 +8,20 @@ test.beforeEach(async ({ page }) => {
 });
 
 const widget = (page: Page) => page.locator('.ce-soir');
+/**
+ * Titre du widget (le dîner du jour). Pas « le h2 de .ce-soir » : les fenêtres Roulette et Nos adresses
+ * sont rendues dans le widget, et leur titre s’y ajoute tant qu’elles sont ouvertes.
+ */
+const titre = (page: Page) => page.locator('#titre-ce-soir');
 
 async function accueil(page: Page): Promise<void> {
   await page.goto('./#semaine');
-  await expect(widget(page).getByRole('heading', { level: 2 })).toBeVisible();
+  await expect(titre(page)).toBeVisible();
 }
 
 test('rien de prévu : la roulette décide, « Ce soir, c’est ça » le retient', async ({ page }) => {
   await accueil(page);
-  await expect(widget(page).getByRole('heading', { level: 2 })).toHaveText('Rien de prévu');
+  await expect(titre(page)).toHaveText('Rien de prévu');
   await widget(page).getByRole('button', { name: 'Roulette' }).click();
   const dialogue = page.getByRole('dialog', { name: 'Roulette' });
   await dialogue.getByRole('button', { name: 'À cuisiner' }).click();
@@ -28,13 +33,13 @@ test('rien de prévu : la roulette décide, « Ce soir, c’est ça » le retien
   await expect(dialogue.getByRole('link', { name: 'Voir la recette' })).toBeVisible();
   await dialogue.getByRole('button', { name: 'Ce soir, c’est ça' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(widget(page).getByRole('heading', { level: 2 })).toHaveText(nom);
+  await expect(titre(page)).toHaveText(nom);
   await expect(widget(page)).toContainText('À cuisiner ce soir');
   await expect(widget(page).getByRole('button', { name: 'Roulette' })).toBeFocused();
   await page.reload();
-  await expect(widget(page).getByRole('heading', { level: 2 })).toHaveText(nom);
+  await expect(titre(page)).toHaveText(nom);
   await widget(page).getByRole('button', { name: 'Changer d’avis' }).click();
-  await expect(widget(page).getByRole('heading', { level: 2 })).toHaveText('Rien de prévu');
+  await expect(titre(page)).toHaveText('Rien de prévu');
 });
 
 test('nos adresses : les trois de départ, une adresse ajoutée gardée, choisie pour ce soir', async ({
@@ -65,11 +70,12 @@ test('nos adresses : les trois de départ, une adresse ajoutée gardée, choisie
   await expect(snack.getByRole('link', { name: /^Site/ })).toHaveAttribute('href', 'https://snack.example');
   expect(await violationsAxe(page)).toEqual([]);
   await snack.getByRole('button', { name: /^Ce soir/ }).click();
-  await expect(widget(page).getByRole('heading', { level: 2 })).toHaveText('Le snack du coin');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(titre(page)).toHaveText('Le snack du coin');
   await expect(widget(page).getByRole('link', { name: /^Appeler/ })).toBeVisible();
 
   await page.reload();
-  await expect(widget(page).getByRole('heading', { level: 2 })).toHaveText('Le snack du coin');
+  await expect(titre(page)).toHaveText('Le snack du coin');
   page.on('dialog', (d) => void d.accept());
   await widget(page).getByRole('button', { name: 'Nos adresses' }).click();
   await page.getByRole('button', { name: 'Supprimer Burger King' }).click();
@@ -98,7 +104,7 @@ test('une recette du soir au planning : widget, courses, agenda', async ({ page 
   // Le jour venu, le widget affiche le croque-monsieur.
   await page.clock.setSystemTime(new Date('2026-12-09T18:00:00'));
   await page.reload();
-  await expect(widget(page).getByRole('heading', { level: 2 })).toHaveText('Croque-monsieur');
+  await expect(titre(page)).toHaveText('Croque-monsieur');
   await expect(widget(page)).toContainText('Demain soir : Croque-monsieur');
 
   await widget(page).getByText('Être prévenu du dîner').click();
@@ -171,7 +177,7 @@ test('un dîner à l’extérieur : affiché la veille et le soir même, sans ra
 
   await page.clock.setSystemTime(new Date('2026-12-09T17:00:00'));
   await page.reload();
-  await expect(widget(page).getByRole('heading', { level: 2 })).toHaveText('Dîner à l’extérieur');
+  await expect(titre(page)).toHaveText('Dîner à l’extérieur');
   await expect(widget(page)).toContainText('Rien à cuisiner ce soir');
   await widget(page).getByText('Être prévenu du dîner').click();
   await page.getByLabel('Heure du dîner', { exact: true }).fill('17:30');

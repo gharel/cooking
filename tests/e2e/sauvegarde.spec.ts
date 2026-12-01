@@ -104,6 +104,8 @@ test('sauvegarde complète : cocher ce qu’on exporte, puis choisir ce qu’on 
   page,
   browser,
 }) => {
+  // Deux navigateurs démarrés l’un après l’autre : sous charge, ce scénario dépasse les 30 s par défaut.
+  test.slow();
   await creerRecette(page);
   await ajouterPlat(page, 'Chili con carne');
   await page

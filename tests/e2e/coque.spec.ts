@@ -1,23 +1,24 @@
 import { expect, test } from '@playwright/test';
 import { ECRANS, TAILLES, ascenseursParasites, debordement, ouvrir, violationsAxe } from './outils';
 
+// Un test par écran, taille et thème : une seule analyse axe par test. Les cinq écrans dans un même test
+// dépassaient les 30 s allouées quand la machine était chargée (autre session qui lance ses tests).
 for (const theme of ['light', 'dark'] as const) {
   for (const taille of TAILLES) {
-    test(`les 5 écrans à ${taille.width} px en thème ${theme} : mise en page et accessibilité`, async ({
-      page,
-    }) => {
-      await page.emulateMedia({ colorScheme: theme });
-      await page.setViewportSize(taille);
-      await ouvrir(page);
-      for (const ecran of ECRANS) {
-        await page.evaluate((id) => (location.hash = id), ecran.id);
+    for (const ecran of ECRANS) {
+      test(`${ecran.nom} à ${taille.width} px en thème ${theme} : mise en page et accessibilité`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.setViewportSize(taille);
+        await ouvrir(page, `#${ecran.id}`);
         await expect(page).toHaveTitle(`${ecran.nom}\u00a0· Fournée`);
         await expect(page.locator('main h1')).toHaveCount(1);
-        expect(await debordement(page), `débordement sur ${ecran.id}`).toBe(0);
-        expect(await ascenseursParasites(page), `ascenseurs sur ${ecran.id}`).toEqual([]);
-        expect(await violationsAxe(page), `axe sur ${ecran.id}`).toEqual([]);
-      }
-    });
+        expect(await debordement(page), 'débordement').toBe(0);
+        expect(await ascenseursParasites(page), 'ascenseurs').toEqual([]);
+        expect(await violationsAxe(page), 'axe').toEqual([]);
+      });
+    }
   }
 }
 
