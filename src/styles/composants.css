@@ -138,11 +138,13 @@
   text-align: left;
 }
 
+/* Sans défilement : un cadre qui défile (overflow-x: auto) défile aussi en hauteur, et le trait
+   des onglets, posé sur la bordure, y faisait apparaître un ascenseur. Les libellés passent à la
+   ligne plutôt que de déborder. */
 .onglets-vue {
   display: flex;
   gap: 4px;
   margin-bottom: 16px;
-  overflow-x: auto;
   border-bottom: 1px solid var(--bordure);
 }
 
@@ -150,6 +152,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   min-height: 46px;
   margin-bottom: -1px;
   padding: 0 16px;
@@ -159,7 +162,7 @@
   color: var(--texte-doux);
   font-size: 0.875rem;
   font-weight: 500;
-  white-space: nowrap;
+  text-align: left;
   cursor: pointer;
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ECRANS, TAILLES, debordement, ouvrir, violationsAxe } from './outils';
+import { ECRANS, TAILLES, ascenseursParasites, debordement, ouvrir, violationsAxe } from './outils';
 
 for (const theme of ['light', 'dark'] as const) {
   for (const taille of TAILLES) {
@@ -14,6 +14,7 @@ for (const theme of ['light', 'dark'] as const) {
         await expect(page).toHaveTitle(`${ecran.nom}\u00a0· Fournée`);
         await expect(page.locator('main h1')).toHaveCount(1);
         expect(await debordement(page), `débordement sur ${ecran.id}`).toBe(0);
+        expect(await ascenseursParasites(page), `ascenseurs sur ${ecran.id}`).toEqual([]);
         expect(await violationsAxe(page), `axe sur ${ecran.id}`).toEqual([]);
       }
     });
@@ -37,6 +38,7 @@ test('#reste ouvre Frigo sur l’onglet « Ce qu’il reste »', async ({ page }
   await expect(page).toHaveTitle('Frigo\u00a0· Fournée');
   await expect(page.getByRole('tab', { name: 'Ce qu’il reste' })).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByRole('tabpanel')).toHaveCount(1);
+  expect(await ascenseursParasites(page)).toEqual([]);
 });
 
 test('les onglets de Frigo se parcourent au clavier', async ({ page }) => {

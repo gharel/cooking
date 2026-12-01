@@ -39,3 +39,31 @@ export async function violationsAxe(page: Page): Promise<string[]> {
 export function debordement(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
+
+/**
+ * Cadres qui défilent sans l’avoir voulu (un ascenseur pour un pixel, par exemple) : tout élément
+ * visible dont le contenu dépasse alors qu’il peut défiler. Seuls la frise de session (en largeur)
+ * et le corps de l’éditeur de recette (en hauteur) ont le droit de défiler.
+ */
+export function ascenseursParasites(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const permis = [
+      { selecteur: '.frise-defilement', sens: 'x' },
+      { selecteur: '.editeur-corps', sens: 'y' },
+    ];
+    const defile = (valeur: string) => valeur === 'auto' || valeur === 'scroll';
+    const trouves: string[] = [];
+    for (const el of document.body.querySelectorAll<HTMLElement>('*')) {
+      if (el.getClientRects().length === 0) continue;
+      const style = getComputedStyle(el);
+      const sens = [
+        defile(style.overflowX) && el.scrollWidth > el.clientWidth ? 'x' : '',
+        defile(style.overflowY) && el.scrollHeight > el.clientHeight ? 'y' : '',
+      ].filter((s) => s && !permis.some((p) => p.sens === s && el.matches(p.selecteur)));
+      if (sens.length === 0) continue;
+      const nom = el.className && typeof el.className === 'string' ? `.${el.className.split(' ')[0]}` : '';
+      trouves.push(`${el.tagName.toLowerCase()}${nom} (${sens.join(', ')})`);
+    }
+    return trouves;
+  });
+}
