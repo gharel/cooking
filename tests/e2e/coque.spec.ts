@@ -114,5 +114,5 @@ test('aucune requête vers une autre origine (polices comprises)', async ({ page
   const polices = await page.evaluate(() =>
     [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')),
   );
-  expect(polices).toEqual(expect.arrayContaining(['Geist Variable']));
+  expect(polices).toEqual(expect.arrayContaining(['Inter Variable']));
 });

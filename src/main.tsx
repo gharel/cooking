@@ -1,4 +1,4 @@
-import '@fontsource-variable/geist';
+import '@fontsource-variable/inter';
 import './styles/socle-shadcn.css';
 import './styles/jetons.css';
 import './styles/base.css';
