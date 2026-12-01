@@ -1,8 +1,8 @@
 # Plan produit et technique : Fournée
 
-> Statut : **version 1 livrée** les 25 et 26 novembre 2026 (lots 0 à 5, specs `docs/specs/001` à `006`), puis lots 6 à 8 (specs `007` à `009`, version 1.3). Validé le 25 novembre avec deux ajouts demandés : les recettes de famille ou maison, et le mode « Ce qu’il reste ». « Fournée » est un nom de travail (une fournée, c’est un batch). Application : https://gharel.github.io/cooking/ ; maquette : https://gharel.github.io/cooking/maquette/.
+> Statut : **version 1 livrée** les 25 et 26 novembre 2026 (lots 0 à 5, specs `docs/specs/001` à `006`), puis lots 6 à 8 (specs `007` à `009`, version 1.3) ; lots 9 et 10 proposés le 1er décembre 2026 (specs `010` et `011`, à valider). Validé le 25 novembre avec deux ajouts demandés : les recettes de famille ou maison, et le mode « Ce qu’il reste ». « Fournée » (une fournée, c’est un batch) est le nom définitif, et le code est sous licence MIT (décisions du 1er décembre 2026). Application : https://gharel.github.io/cooking/ ; maquette : https://gharel.github.io/cooking/maquette/.
 >
-> Décisions : charte propre (projet personnel, pas la charte Skazy) ; Preact + TypeScript ; dépôt public `gharel/cooking` publié sur GitHub Pages.
+> Décisions : socle commun shadcn des applis perso depuis le 1er décembre 2026, terracotta en couleur de marque (pas la charte Skazy) ; Preact + TypeScript ; dépôt public `gharel/cooking` publié sur GitHub Pages.
 
 ## 1. Le problème
 
@@ -212,8 +212,10 @@ Chaque lot commence par une spec courte dans `docs/specs/` et se termine par une
 | **6. Ce soir et session à plusieurs** (spec 007) | Widget « Ce soir », plan B (adresses, roulette), rappel du dîner et agenda, recettes du soir, prénoms et répartition des tâches, hygiène, vaisselle et nettoyage dans le déroulé | Voir la spec 007 : roulette uniforme, adresses gardées, `.ics` correct, légumes avant la viande crue, lavage des mains au début et rangement à la fin, personne avec deux tâches à la fois |
 | **7. Repas à l’extérieur et installation** (spec 008) | Repas « À l’extérieur » (ponctuel ou tous les midis, tous les soirs de la semaine), bouton « Installer » (fenêtre du navigateur, marche à suivre sur iPhone) | Voir la spec 008 : repas exclu du compte, de la répartition et des rappels ; bouton qui disparaît une fois installée |
 | **8. Rappel de sauvegarde** (spec 009) | Date du dernier export, rappel dans Semaine et Recettes quand des recettes ne sont sauvegardées nulle part depuis 7 jours, « Plus tard » | Voir la spec 009 : recettes de départ intactes ignorées, rappel après 7 jours, report de 7 jours, export qui efface le rappel |
+| **9. Sauvegarde complète** (spec 010, proposée) | Un seul fichier qui peut tout contenir, en cochant ce qu’on exporte : recettes, photos, semaine en cours, historique, frigo et ce qu’il reste, adresses, réglages ; import qui ajoute sans écraser | Voir la spec 010 : aller-retour complet sur un appareil vierge, rien d’écrasé, semaine et réglages remplacés seulement si on le coche, ancien format toujours lu |
+| **10. Importer autrement** (spec 011, proposée) | Recette depuis une adresse web (petit relais), depuis une photo de fiche (lecture du téléphone, option dans l’application), dictée | Voir la spec 011 : texte toujours relu avant d’enregistrer, repli sur le collage, rien de chargé au démarrage |
 
-L’import direct par URL se heurte au CORS dans un navigateur : au MVP, on colle le contenu ou on partage la page vers l’application (Web Share Target). Un petit relais serveur reste une option pour plus tard.
+L’import direct par URL se heurte au CORS dans un navigateur : au MVP, on colle le contenu ou on partage la page vers l’application (Web Share Target). Le petit relais serveur est proposé dans la spec 011 (partie A), à décider.
 
 ## 11. Qualité et vérifications
 
@@ -225,12 +227,12 @@ L’import direct par URL se heurte au CORS dans un navigateur : au MVP, on coll
 
 ## 12. Décisions et points ouverts
 
-| Sujet        | Décision                                                                                                                                                  |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Identité     | Charte propre (Fraunces pour les titres, Figtree pour le texte, terracotta), pas la charte Skazy                                                          |
-| Pile         | Preact + TypeScript (ADR 0001 accepté)                                                                                                                    |
-| Dépôt        | Public, `gharel/cooking`, publié sur https://gharel.github.io/cooking/                                                                                    |
-| Dépôt public | Aucune vraie recette de famille, photo ou donnée personnelle dans le dépôt : exemples fictifs seulement ; les recettes de chacun restent sur son appareil |
+| Sujet        | Décision                                                                                                                                                                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identité     | Socle commun shadcn des applis perso (Inter, fond neutre, `src/styles/socle-shadcn.css`), terracotta en couleur de marque ; ni la charte Skazy ni la charte « gh. ». Jusqu’au 30 novembre 2026 : charte propre (Fraunces, Figtree, fond papier chaud) |
+| Pile         | Preact + TypeScript (ADR 0001 accepté)                                                                                                                                                                                                                |
+| Dépôt        | Public, `gharel/cooking`, publié sur https://gharel.github.io/cooking/                                                                                                                                                                                |
+| Dépôt public | Aucune vraie recette de famille, photo ou donnée personnelle dans le dépôt : exemples fictifs seulement ; les recettes de chacun restent sur son appareil                                                                                             |
 
 Décisions prises en livrant (détail dans les specs) :
 
@@ -247,4 +249,4 @@ Décisions prises en livrant (détail dans les specs) :
 - **Sauvegarde** : l’export (recettes et photos) note sa date ; un rappel invite à exporter les recettes qui n’existent que sur l’appareil (spec 009). Une sauvegarde complète (semaine, frigo, réglages, adresses) demandera une nouvelle version du format.
 - **Référencement** : la page reste en `noindex`, comme les autres outils de gharel.github.io : une application personnelle, locale, n’a rien à gagner à être indexée.
 
-Points ouverts : nom définitif (« Fournée » en attendant), licence du code (aucune pour l’instant, donc tous droits réservés).
+Nom et licence décidés le 1er décembre 2026 : « Fournée » reste le nom, le code passe sous licence MIT (`LICENSE`).

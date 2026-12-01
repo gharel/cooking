@@ -2,6 +2,7 @@
   "name": "fournee",
   "version": "1.3.0",
   "private": true,
+  "license": "MIT",
   "description": "Fournée : application web de batch cooking, locale d'abord",
   "type": "module",
   "engines": {

@@ -6,13 +6,17 @@ Les demandes explicites de l’utilisateur priment sur ce document.
 
 ## État du projet
 
-**Version 1 livrée** les 25 et 26 novembre 2026 : lots 0 à 5 du plan, une spec par lot (`docs/specs/001` à `006`), toutes au statut « livrée ». Les lots 2 à 5 ont été validés par délégation (objectif donné par l’utilisateur : « livrer l’application en suivant le plan et les décisions prises ») ; les choix faits en route sont écrits dans chaque spec et dans les ADR. La maquette reste en ligne comme référence visuelle (https://gharel.github.io/cooking/maquette/).
+**Version 1 livrée** les 25 et 26 novembre 2026 : lots 0 à 5 du plan, une spec par lot (`docs/specs/001` à `006`), toutes au statut « livrée ». Les lots 2 à 5 ont été validés par délégation (objectif donné par l’utilisateur : « livrer l’application en suivant le plan et les décisions prises ») ; les choix faits en route sont écrits dans chaque spec et dans les ADR. La maquette reste en ligne (https://gharel.github.io/cooking/maquette/), mais n’est plus la référence visuelle depuis le socle shadcn du 1er décembre 2026.
 
 **Lot 6 livré** le 26 novembre 2026 (spec `007`, ADR `0003`) : widget « Ce soir », plan B (adresses, roulette), rappel du dîner et agenda `.ics`, recettes du soir, session à plusieurs (prénoms, charge partagée), hygiène et ménage dans le déroulé.
 
 **Lot 7 livré** le 26 novembre 2026 (spec `008`) : repas « À l’extérieur » (ponctuel, ou tous les midis, tous les soirs de la semaine) et bouton « Installer ».
 
-**Rattrapage du 26 novembre 2026 (version 1.3)** : specs 004 à 006 revérifiées et closes ; tests de la session en direct ; budget de démarrage ramené à 51,9 ko ; Session, Frigo et Editeur découpés ; captures refaites depuis l’application ; **lot 8** (spec `009`) : rappel de sauvegarde des recettes. Toute nouvelle fonctionnalité repart d’une spec `docs/specs/010-…`.
+**Rattrapage du 26 novembre 2026 (version 1.3)** : specs 004 à 006 revérifiées et closes ; tests de la session en direct ; budget de démarrage ramené à 51,9 ko ; Session, Frigo et Editeur découpés ; captures refaites depuis l’application ; **lot 8** (spec `009`) : rappel de sauvegarde des recettes.
+
+**Suite proposée le 1er décembre 2026, à valider** : spec `010` (sauvegarde complète en cochant ce qu’on exporte, ADR `0004` proposé) et spec `011` (import depuis une adresse web, une photo de fiche, la dictée ; deux décisions à prendre, écrites dans la spec). Aucune n’est commencée avant validation. Toute autre nouvelle fonctionnalité repart d’une spec `docs/specs/012-…`.
+
+**Nom et licence** (1er décembre 2026) : « Fournée » est le nom définitif ; le code est sous licence MIT (`LICENSE`, `package.json`).
 
 ## Le produit
 
@@ -38,7 +42,7 @@ src/ecrans/                Un écran par fichier, chargé à la demande ; ses pa
                            session/ (un fichier par panneau ou dialogue, plus un commun pour les petites fonctions)
 src/styles/                jetons.css (seul fichier où une couleur est écrite), base, composants, coque, un par écran
 public/favicon.svg         Logo cocotte (Lucide) ; icônes PWA générées au build (pwa-assets.config.ts)
-maquette/index.html        Maquette de référence (données fictives), copiée dans dist/maquette/
+maquette/index.html        Maquette de départ (données fictives, ancienne charte), copiée dans dist/maquette/
 outils/budget.js           Poids du JavaScript de démarrage (60 ko gzip au plus)
 outils/captures.js         Captures de docs/captures/ depuis l’application construite (données fictives)
 tests/domaine/             Vitest ; ordonnanceur.test.ts vérifie ses propriétés avec fast-check ;

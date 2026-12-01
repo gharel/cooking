@@ -7,7 +7,7 @@
 
 Tout reste sur l’appareil : pas de compte, pas de serveur. Le navigateur peut effacer les données d’un site (sur iPhone, après 7 jours sans visite si Fournée n’est pas installée), un téléphone se perd ou se remplace. L’export (Recettes, « Exporter ») existait, mais rien ne rappelait de s’en servir. Les recettes de famille sont les seules données irremplaçables : c’est elles que le rappel protège.
 
-L’export ne contient que les recettes et leurs photos (format `fournee-export`, version 1) : ni la semaine, ni le frigo, ni les réglages, ni les adresses. Une sauvegarde complète demanderait une nouvelle version du format (hors périmètre, voir plus bas).
+L’export ne contient que les recettes et leurs photos (format `fournee-recettes`, version 1) : ni la semaine, ni le frigo, ni les réglages, ni les adresses. Une sauvegarde complète demanderait une nouvelle version du format (hors périmètre, voir plus bas).
 
 ## Ce qui est livré
 
@@ -32,7 +32,7 @@ Vérification : `tests/domaine/sauvegarde.test.ts`, `tests/donnees/sauvegarde.te
 
 ## Hors périmètre
 
-Sauvegarde complète (semaine, frigo, réglages, adresses : nouvelle version du format d’export et un ADR) ; sauvegarde automatique vers un dossier ou un nuage (pas d’API fiable sur iPhone) ; savoir si le fichier téléchargé a bien été gardé (le navigateur ne le dit pas) ; recettes importées d’un fichier, qui comptent comme non sauvegardées sur ce nouvel appareil tant qu’on n’a pas exporté.
+Sauvegarde complète (semaine, frigo, réglages, adresses : nouveau format et un ADR ; proposée dans la spec 010) ; sauvegarde automatique vers un dossier ou un nuage (pas d’API fiable sur iPhone) ; savoir si le fichier téléchargé a bien été gardé (le navigateur ne le dit pas) ; recettes importées d’un fichier, qui comptent comme non sauvegardées sur ce nouvel appareil tant qu’on n’a pas exporté.
 
 ## Notes techniques
 

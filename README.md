@@ -2,7 +2,7 @@
 
 Application web de batch cooking : vos recettes (y compris celles de la famille), une session de cuisine orchestrée, un frigo sous contrôle.
 
-> **Version 1.3 en ligne : https://gharel.github.io/cooking/** (installable, utilisable hors ligne). La maquette de départ reste visible sur https://gharel.github.io/cooking/maquette/. Nom de travail : « Fournée ».
+> **Version 1.3 en ligne : https://gharel.github.io/cooking/** (installable, utilisable hors ligne). La maquette de départ reste visible sur https://gharel.github.io/cooking/maquette/.
 
 ## Ce que fait l’application
 
@@ -36,5 +36,9 @@ Un push sur `main` lance les vérifications puis publie le site.
 - [Plan produit et technique](docs/PLAN.md)
 - [Analyse des applications existantes](docs/BENCHMARK.md)
 - [Décisions d’architecture](docs/adr/)
-- [Specs des fonctionnalités](docs/specs/) (une par lot, toutes livrées ; la 007 pour « Ce soir » et la session à plusieurs, la 009 pour le rappel de sauvegarde)
+- [Specs des fonctionnalités](docs/specs/) (une par lot ; livrées jusqu’à la 009, rappel de sauvegarde ; proposées pour la suite : la 010, sauvegarde complète, et la 011, import depuis le web, une photo ou la dictée)
 - [Consignes pour les agents et les contributeurs](AGENTS.md)
+
+## Licence
+
+MIT : voir [LICENSE](LICENSE).
