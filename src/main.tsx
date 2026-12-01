@@ -1,5 +1,5 @@
-import '@fontsource-variable/figtree';
-import '@fontsource-variable/fraunces';
+import '@fontsource-variable/geist';
+import './styles/socle-shadcn.css';
 import './styles/jetons.css';
 import './styles/base.css';
 import './styles/composants.css';

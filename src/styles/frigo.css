@@ -7,31 +7,33 @@
   gap: 10px;
   margin-bottom: 16px;
 }
+/* Choix exclusif : onglets shadcn (TabsList) */
 .segments {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 24px;
-  background: var(--surface-2);
+  gap: 0;
+  padding: 3px;
+  border-radius: var(--radius-lg);
+  background: var(--muted);
 }
 .segments button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 4px 16px;
-  border: 0;
-  border-radius: 20px;
+  min-height: calc(var(--control-h) - 6px);
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--texte-doux);
-  font-weight: 600;
+  color: color-mix(in oklch, var(--texte) 65%, transparent);
+  font-size: 0.875rem;
+  font-weight: 500;
   cursor: pointer;
 }
 .segments button[aria-pressed='true'] {
-  background: var(--surface);
+  background: var(--background);
   color: var(--texte);
-  box-shadow: var(--ombre);
+  box-shadow: var(--shadow-sm);
 }
 .segments button span {
   padding: 1px 7px;
@@ -73,7 +75,7 @@
 .plat-entete h2 {
   font-family: var(--police);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .plat-entete a {
   text-decoration: none;
@@ -165,7 +167,7 @@
   align-items: center;
   max-width: 100%;
   border: 1px solid var(--bordure);
-  border-radius: 20px;
+  border-radius: var(--radius-md);
   background: var(--surface-2);
 }
 .reste.vite {
@@ -219,7 +221,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 1px solid var(--controle);
-  border-radius: 22px;
+  border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--texte);
 }
@@ -245,7 +247,7 @@
   margin-bottom: 12px;
   padding: 14px 16px;
   border-radius: var(--rayon-m);
-  background: linear-gradient(135deg, var(--herbe-doux), var(--surface-2));
+  background: var(--surface-2);
 }
 .mini-session .etiquette {
   margin-bottom: 0;

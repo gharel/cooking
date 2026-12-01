@@ -137,7 +137,6 @@ export function Semaine() {
     <section class="vue" aria-labelledby="titre-semaine">
       <div class="entete">
         <div>
-          <p class="surtitre">Fournée</p>
           <h1 id="titre-semaine" tabIndex={-1}>
             Semaine du {dateSansJour(jours[0] ?? f.sessionLe)} au {dateSansJour(jours[6] ?? f.sessionLe)}
           </h1>

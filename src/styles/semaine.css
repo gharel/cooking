@@ -35,8 +35,9 @@
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--controle);
-  border-radius: 21px;
-  background: var(--surface);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  box-shadow: var(--shadow-xs);
 }
 .compteur button {
   display: grid;
@@ -44,7 +45,7 @@
   width: 36px;
   height: 36px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
 }
@@ -61,7 +62,7 @@
 }
 .compteur output {
   min-width: 2.2ch;
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -79,8 +80,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: linear-gradient(135deg, var(--primaire-doux), var(--surface) 70%);
-  border-color: color-mix(in srgb, var(--primaire) 25%, var(--bordure));
 }
 .carte-session h2 {
   margin-bottom: 10px;
@@ -93,9 +92,8 @@
   margin-bottom: 6px;
   color: var(--primaire-texte);
   font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
+  text-transform: none;
 }
 .etiquette .icone {
   width: 16px;
@@ -126,9 +124,9 @@
   background: var(--surface);
 }
 .stat-valeur {
-  font-family: var(--police-titre);
+  font-weight: 600;
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
 }
 .stat-valeur small {
@@ -184,7 +182,7 @@
   min-width: 0;
 }
 .ligne-plat-texte a {
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 .ligne-plat-texte a:hover {
@@ -277,12 +275,11 @@
   align-items: baseline;
   color: var(--texte-doux);
   font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .jour h3 span {
   color: var(--texte);
-  font-family: var(--police-titre);
+  font-weight: 600;
   font-size: 1.05rem;
   letter-spacing: 0;
   text-transform: none;
@@ -325,9 +322,8 @@
 .moment {
   color: var(--texte-doux);
   font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 600;
+  text-transform: none;
 }
 .repas select {
   width: 100%;
@@ -434,7 +430,7 @@
   color: var(--texte-doux);
   font-family: var(--police);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .articles li {
   display: flex;
@@ -596,8 +592,6 @@
   justify-content: space-between;
   gap: 12px 16px;
   margin-bottom: 16px;
-  border-left: 6px solid var(--t, var(--froid));
-  background: linear-gradient(135deg, var(--froid-doux), var(--surface) 70%);
 }
 .ce-soir-texte {
   flex: 1 1 260px;
@@ -656,7 +650,7 @@
   text-align: center;
 }
 .roulette-nom {
-  font-family: var(--police-titre);
+  font-weight: 600;
   font-size: 1.6rem;
   font-weight: 600;
   line-height: 1.2;

@@ -56,7 +56,7 @@ export function appliquerTheme(theme: Theme): void {
   else delete racine.dataset.theme;
   const metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
   couleursInitiales ??= metas.map((m) => m.content);
-  const fond = getComputedStyle(racine).getPropertyValue('--fond').trim();
+  const fond = getComputedStyle(racine).getPropertyValue('--theme-color').trim();
   metas.forEach((meta, i) => {
     meta.content = theme ? fond : (couleursInitiales?.[i] ?? meta.content);
   });

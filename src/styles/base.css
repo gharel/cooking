@@ -28,18 +28,19 @@ h3 {
 }
 
 h1,
-h2 {
-  font-family: var(--police-titre);
+h2,
+h3 {
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 h1 {
-  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.2rem);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
+  letter-spacing: -0.025em;
 }
 
 h2 {
-  font-size: 1.2rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -65,8 +66,8 @@ textarea {
 }
 
 .icone {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   flex: none;
   fill: none;
   stroke: currentColor;
@@ -76,7 +77,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -94,8 +95,8 @@ main:focus {
   left: 12px;
   top: -80px;
   z-index: 100;
-  padding: 10px 16px;
-  border-radius: 10px;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
   background: var(--texte);
   color: var(--fond);
 }

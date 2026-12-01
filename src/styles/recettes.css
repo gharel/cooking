@@ -25,10 +25,10 @@
 }
 
 .bouton-petit {
-  min-height: 36px;
-  padding: 4px 14px;
-  border-radius: 18px;
-  font-size: 0.88rem;
+  min-height: var(--control-h-sm);
+  padding: 4px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
 }
 .bouton-texte {
   color: var(--primaire-texte);
@@ -107,11 +107,12 @@
 }
 .recherche input {
   width: 100%;
-  min-height: 46px;
-  padding: 0 16px 0 44px;
+  min-height: var(--control-h);
+  padding: 0 12px 0 40px;
   border: 1px solid var(--controle);
-  border-radius: 23px;
-  background: var(--surface);
+  border-radius: var(--radius-md);
+  background: transparent;
+  box-shadow: var(--shadow-xs);
 }
 .puces-filtre {
   display: flex;
@@ -177,7 +178,7 @@
   padding: 12px 14px 14px;
 }
 .carte-recette-titre {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1rem;
   line-height: 1.25;
 }
@@ -267,7 +268,7 @@
   margin: 0;
   padding: 6px 14px;
   border-left: 3px solid var(--famille);
-  font-family: var(--police-titre);
+  font-weight: 600;
   font-style: italic;
 }
 .source-recette {
@@ -313,7 +314,7 @@
   border: 2px solid var(--t, var(--primaire));
   background: var(--td, var(--primaire-doux));
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .attributs {
   display: flex;
@@ -327,7 +328,7 @@
   background: var(--surface-2);
   color: var(--texte-doux);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
 }
 .attribut.actif {
@@ -351,7 +352,7 @@ a.attribut {
 }
 .texte-original {
   white-space: pre-wrap;
-  font-family: var(--police-titre);
+  font-weight: 600;
   line-height: 1.6;
 }
 
@@ -484,18 +485,18 @@ a.attribut {
 .choix span {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
-  padding: 4px 14px;
+  min-height: var(--control-h-sm);
+  padding: 4px 12px;
   border: 1px solid var(--controle);
-  border-radius: 20px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
   line-height: 1.25;
 }
 .choix input:checked + span {
-  background: var(--texte);
-  color: var(--fond);
-  border-color: var(--texte);
+  background: var(--primaire);
+  color: var(--sur-primaire);
+  border-color: var(--primaire);
 }
 .choix input:focus-visible + span {
   outline: 3px solid var(--focus);
@@ -572,7 +573,7 @@ a.attribut {
 }
 .etape-editable legend {
   padding: 0 6px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .etape-reglages {
   display: flex;

@@ -39,7 +39,7 @@ export function BoutonTheme() {
     <button
       id="bouton-theme"
       type="button"
-      class="bouton bouton-secondaire bouton-icone"
+      class="bouton bouton-icone"
       aria-label={NOMS_THEME[etat]}
       title={NOMS_THEME[etat]}
       onClick={() => {

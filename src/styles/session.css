@@ -4,10 +4,10 @@
   --td: var(--surface-3);
 }
 .bouton-grand {
-  min-height: 56px;
+  min-height: var(--control-h-lg);
   padding: 8px 24px;
-  border-radius: 28px;
-  font-size: 1.02rem;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
 }
 .grille-preparation {
   display: grid;
@@ -115,7 +115,7 @@
   background: var(--primaire);
   color: var(--sur-primaire);
   font-size: 0.68rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 .etape-frise {
@@ -168,7 +168,7 @@
 .deroule time,
 .suite time {
   min-width: 64px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -284,7 +284,7 @@
 }
 .minuteur-temps {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .minuteur.bientot .minuteur-temps {

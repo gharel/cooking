@@ -48,7 +48,7 @@ test('le thème choisi s’applique avant le script de l’application (pas de f
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const fond = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(fond).toBe('rgb(21, 18, 15)');
+  expect(fond).toBe('oklch(0.145 0 0)');
 });
 
 test('le thème suit un choix fait dans un autre onglet', async ({ page, context }) => {
@@ -60,5 +60,5 @@ test('le thème suit un choix fait dans un autre onglet', async ({ page, context
   await expect(page.locator('#bouton-theme')).toHaveAttribute('aria-label', NOMS_THEME.light);
   await autre.locator('#bouton-theme').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute('content', '#15120f');
+  await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute('content', '#0a0a0a');
 });

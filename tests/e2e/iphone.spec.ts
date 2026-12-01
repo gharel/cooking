@@ -19,14 +19,14 @@ async function activerDarkReader(page: Page): Promise<void> {
 test('iPhone : Dark Reader ne repeint pas la page en thème clair choisi', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await ouvrir(page);
-  expect(await fond(page)).toBe('rgb(21, 18, 15)');
+  expect(await fond(page)).toBe('oklch(0.145 0 0)');
 
   await page.locator('#bouton-theme').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  expect(await fond(page)).toBe('rgb(250, 247, 242)');
+  expect(await fond(page)).toBe('oklch(1 0 0)');
 
   await activerDarkReader(page);
-  expect(await fond(page)).toBe('rgb(250, 247, 242)');
+  expect(await fond(page)).toBe('oklch(1 0 0)');
   await expect(page.locator('style.darkreader')).toHaveCount(0);
 });
 
@@ -36,7 +36,7 @@ test('iPhone : sans le verrou, Dark Reader repeindrait la page (contrôle)', asy
   await ouvrir(page);
   await page.evaluate(() => document.querySelector('meta[name="darkreader-lock"]')?.remove());
   await activerDarkReader(page);
-  expect(await fond(page)).not.toBe('rgb(250, 247, 242)');
+  expect(await fond(page)).not.toBe('oklch(1 0 0)');
 });
 
 test('iPhone : « Installer » explique Partager, puis « Sur l’écran d’accueil »', async ({ page }) => {

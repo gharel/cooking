@@ -12,11 +12,9 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 6px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--primaire-texte);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--texte-doux);
 }
 
 .sous-titre {
@@ -25,37 +23,39 @@
 }
 
 .carte {
-  padding: 18px;
+  padding: var(--card-p);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon);
   background: var(--surface);
   box-shadow: var(--ombre);
 }
 
+/* Boutons shadcn : principal, contour (secondaire), fantôme ; rayon des contrôles */
 .bouton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 6px 18px;
+  min-height: var(--control-h);
+  padding: 6px 16px;
   line-height: 1.25;
   border: 1px solid transparent;
-  border-radius: 22px;
+  border-radius: var(--radius-md);
   background: transparent;
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 500;
+  font-size: 0.875rem;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
     background-color 0.15s,
     border-color 0.15s,
-    transform 0.1s;
+    color 0.15s;
 }
 
-.bouton:active {
-  transform: scale(0.98);
+.bouton:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 
 .bouton-primaire {
@@ -68,16 +68,17 @@
 }
 
 .bouton-secondaire {
-  background: var(--surface);
+  background: var(--background);
   border-color: var(--controle);
+  box-shadow: var(--shadow-xs);
 }
 
 .bouton-secondaire:hover {
-  background: var(--surface-2);
+  background: var(--accent);
 }
 
 .bouton-icone {
-  width: 44px;
+  width: var(--control-h);
   padding: 0;
 }
 
@@ -85,12 +86,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
-  border-radius: 12px;
-  background: var(--surface-2);
-  color: var(--texte-doux);
+  padding: 2px 8px;
+  border-radius: var(--radius-pastille);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -153,17 +154,18 @@
   margin-bottom: -1px;
   padding: 0 16px;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--texte-doux);
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .onglets-vue [role='tab'][aria-selected='true'] {
-  border-bottom-color: var(--primaire);
-  color: var(--primaire-texte);
+  border-bottom-color: var(--texte);
+  color: var(--texte);
 }
 
 .onglets-vue .icone {
