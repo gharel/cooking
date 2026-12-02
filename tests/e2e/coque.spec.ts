@@ -83,6 +83,24 @@ test('le texte affiché suit la typographie française (espaces insécables)', a
   expect(sousTitre).not.toMatch(/ [:;!?·]/);
 });
 
+test('les attributs lus (aria-label, title, placeholder) suivent aussi la typographie française', async ({
+  page,
+}) => {
+  await ouvrir(page);
+  for (const ecran of ECRANS) {
+    await page.evaluate((id) => (location.hash = id), ecran.id);
+    await expect(page.locator('main h1').first()).toBeVisible();
+    const fautes = await page.evaluate(() =>
+      [...document.querySelectorAll('[aria-label], [title], [placeholder]')].flatMap((e) =>
+        ['aria-label', 'title', 'placeholder']
+          .map((a) => e.getAttribute(a) ?? '')
+          .filter((v) => / [:;!?»]|« /.test(v)),
+      ),
+    );
+    expect(fautes, `${ecran.id} : espace ordinaire avant la ponctuation`).toEqual([]);
+  }
+});
+
 // Une pilule à rayon infini (999px) devient un ovale disgracieux quand son texte passe sur deux lignes.
 test('sur téléphone, les boutons et pastilles gardent un arrondi propre, même sur deux lignes', async ({
   page,
