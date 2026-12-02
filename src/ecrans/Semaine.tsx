@@ -166,8 +166,8 @@ export function Semaine() {
             >
               Foyer de {pluriel(personnes, 'personne')}
               <Icone nom="crayon" />
-            </button>{' '}
-            · {pluriel(plats.length, 'plat')} · {pluriel(portionsTotales(f), 'portion')}
+            </button>
+            {'\u00a0'}· {pluriel(plats.length, 'plat')} · {pluriel(portionsTotales(f), 'portion')}
           </p>
         </div>
       </div>
