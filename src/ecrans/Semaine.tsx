@@ -46,6 +46,18 @@ const ICONES_ALERTES: Readonly<Record<TypeAlerte, NomIcone>> = {
 
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
+/** « Foyer de N personnes » (en-tête) mène au réglage du foyer, plus bas dans « Repas de la semaine ». */
+function allerAuFoyer() {
+  const cible = document.getElementById('reglage-foyer');
+  if (!cible) return;
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cible.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'center' });
+  cible.focus({ preventScroll: true });
+  cible.classList.remove('repere');
+  void cible.offsetWidth;
+  cible.classList.add('repere');
+}
+
 const NOMS_MOMENTS: Readonly<Record<Moment, string>> = { midi: 'Midis', soir: 'Soirs' };
 
 /** « À la maison cette semaine » : décocher met tous les midis (ou soirs) à l’extérieur. */
@@ -146,8 +158,16 @@ export function Semaine() {
             Semaine du {dateSansJour(jours[0] ?? f.sessionLe)} au {dateSansJour(jours[6] ?? f.sessionLe)}
           </h1>
           <p class="sous-titre">
-            Foyer de {pluriel(personnes, 'personne')} · {pluriel(plats.length, 'plat')} ·{' '}
-            {pluriel(portionsTotales(f), 'portion')}
+            <button
+              type="button"
+              class="lien-foyer"
+              aria-label={`Foyer de ${pluriel(personnes, 'personne')}\u00a0: changer le nombre`}
+              onClick={allerAuFoyer}
+            >
+              Foyer de {pluriel(personnes, 'personne')}
+              <Icone nom="crayon" />
+            </button>{' '}
+            · {pluriel(plats.length, 'plat')} · {pluriel(portionsTotales(f), 'portion')}
           </p>
         </div>
       </div>
@@ -336,7 +356,7 @@ export function Semaine() {
             </button>
           </div>
           <div class="reglages-repas">
-            <div class="foyer">
+            <div class="foyer" id="reglage-foyer" tabIndex={-1}>
               <span>Foyer</span>
               <Compteur
                 valeur={personnes}

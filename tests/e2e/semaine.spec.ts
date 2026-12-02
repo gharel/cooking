@@ -195,3 +195,13 @@ for (const theme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('« Foyer de 2 personnes » mène au réglage du foyer, qui met l’en-tête à jour', async ({ page }) => {
+  await ouvrirSemaine(page);
+  await page.getByRole('button', { name: /^Foyer de 2\spersonnes\s: changer le nombre$/ }).click();
+  const foyer = page.locator('#reglage-foyer');
+  await expect(foyer).toBeFocused();
+  await expect(foyer).toBeInViewport();
+  await foyer.getByRole('button', { name: /une de plus/ }).click();
+  await expect(page.getByRole('button', { name: /^Foyer de 3\spersonnes/ })).toBeVisible();
+});

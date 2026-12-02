@@ -28,6 +28,49 @@
   align-items: center;
   gap: 10px;
   font-weight: 600;
+  scroll-margin-block: 96px;
+  border-radius: var(--radius-md);
+}
+.foyer:focus {
+  outline: none;
+}
+.foyer.repere {
+  animation: repere-foyer 1.6s ease-out;
+}
+@keyframes repere-foyer {
+  0%,
+  45% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--primaire) 22%, transparent);
+    background: color-mix(in oklab, var(--primaire) 22%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+    background: transparent;
+  }
+}
+/* En-tête : « Foyer de N personnes » mène au réglage */
+.lien-foyer {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lien-foyer:hover {
+  color: var(--texte);
+  text-decoration-color: currentColor;
+}
+.lien-foyer .icone {
+  width: 14px;
+  height: 14px;
 }
 .compteur {
   display: inline-flex;
